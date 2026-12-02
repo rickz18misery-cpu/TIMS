@@ -1,0 +1,29 @@
+@model List<Sale>
+@{
+    ViewData["Title"] = "Quotes";
+    bool all = ViewBag.All;
+}
+<div class="d-flex justify-content-between mb-3">
+    <h3>Quotes</h3>
+    <div>
+        <a class="btn btn-outline-secondary" asp-action="Quotes" asp-route-all="@(!all)">@(all ? "Show open only" : "Show all")</a>
+        @if (User.Has(Permission.CreateSale)) { <a class="btn btn-primary" asp-action="New" asp-route-quote="true">New quote</a> }
+    </div>
+</div>
+<table class="table table-sm table-hover bg-white">
+    <thead><tr><th>Quote</th><th>Date</th><th>Buyer</th><th>Expires</th><th>Status</th><th class="money">Total</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var s in Model)
+    {
+        <tr>
+            <td>@s.QuoteNo</td><td>@s.Date.ToString("yyyy-MM-dd")</td><td>@s.BuyerName</td><td>@s.ExpiryDate?.ToString("yyyy-MM-dd")</td><td>@s.Status</td>
+            <td class="money">@AppRuntime.Money(s.Total)</td>
+            <td>
+                <a asp-action="Details" asp-route-id="@s.Id">Open</a>
+                @if (s.Status == SaleStatus.Quote && User.Has(Permission.CreateSale)) { <a asp-action="New" asp-route-quoteId="@s.Id">Convert</a> }
+            </td>
+        </tr>
+    }
+    @if (Model.Count == 0) { <tr><td colspan="7" class="text-muted">No quotes.</td></tr> }
+    </tbody>
+</table>

@@ -1,0 +1,455 @@
+@model ReportsViewModel
+@using TireInventoryManagement.Controllers
+@{
+    ViewData["Title"] = "Shop Performance & Inventory Reports";
+
+    var totalRevenue = Model.Days.Sum(x => x.Total);
+    var totalMargin = Model.Days.Sum(x => x.Margin);
+    var totalReceipts = Model.Days.Sum(x => x.Count);
+    var totalStockValue = Model.Values.Sum(x => x.Value);
+    var totalStockUnits = Model.Values.Sum(x => x.Units);
+    var lowStockCount = Model.Low.Count;
+}
+
+<style>
+    body { background-color: #f4f6f9; }
+    .kpi-card { transition: transform 0.15s ease-in-out; border-left: 4px solid transparent; }
+    .kpi-card:hover { transform: translateY(-2px); }
+    .kpi-revenue { border-left-color: #0d6efd; }
+    .kpi-margin { border-left-color: #198754; }
+    .kpi-stock { border-left-color: #6f42c1; }
+    .kpi-alert { border-left-color: #dc3545; }
+    .table-garage thead th {
+        background-color: #f8fafc;
+        color: #475569;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    .sku-badge {
+        font-family: var(--bs-font-monospace);
+        background-color: #f1f5f9;
+        color: #0f172a;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.375rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    /* Print & Print Preview Styles */
+    @@media print {
+        @@page {
+            size: portrait;
+            margin: 12mm;
+        }
+
+        body {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+            font-size: 11pt;
+        }
+
+        .container-fluid {
+            padding: 0 !important;
+        }
+
+        .card {
+            box-shadow: none !important;
+            border: 1px solid #cbd5e1 !important;
+            break-inside: avoid;
+        }
+
+        .kpi-card {
+            transform: none !important;
+        }
+
+        .table-responsive {
+            overflow: visible !important;
+        }
+
+        thead {
+            display: table-header-group;
+        }
+
+        tr {
+            break-inside: avoid;
+        }
+
+        .badge {
+            border: 1px solid #cbd5e1 !important;
+            color: #000000 !important;
+            background-color: transparent !important;
+        }
+
+        a[href]::after {
+            content: none !important;
+        }
+
+        /* Printing a single section hides every other section */
+        body.print-single .report-section:not(.print-target) {
+            display: none !important;
+        }
+    }
+</style>
+
+<div class="container-fluid py-4 px-lg-4">
+
+    <!-- Print-Only Header (visible in Print Preview & printed output) -->
+    <div class="d-none d-print-block border-bottom pb-3 mb-4">
+        <div class="d-flex justify-content-between align-items-baseline">
+            <div>
+                <h3 class="fw-bold mb-1">Shop Performance &amp; Inventory Report</h3>
+                <div class="text-muted small">
+                    Period: <strong>@Model.From.ToString("MMM dd, yyyy")</strong> &ndash; <strong>@Model.To.ToString("MMM dd, yyyy")</strong>
+                </div>
+            </div>
+            <div class="text-end small text-muted">
+                Generated: @DateTime.Now.ToString("MMM dd, yyyy hh:mm tt")
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen Header, Date Filter & Print Actions -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 d-print-none">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">
+                <i class="bi bi-speedometer2 text-primary me-2"></i>Shop Performance &amp; Inventory
+            </h2>
+            <p class="text-muted small mb-0">
+                Reporting period: <strong>@Model.From.ToString("MMM dd, yyyy")</strong> &ndash; <strong>@Model.To.ToString("MMM dd, yyyy")</strong>
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <form method="get" class="card border-0 shadow-sm p-2 mb-0">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="input-group input-group-sm" style="width: auto;">
+                        <span class="input-group-text bg-light border-0 text-muted">From</span>
+                        <input type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")" class="form-control border-light-subtle" />
+                    </div>
+                    <div class="input-group input-group-sm" style="width: auto;">
+                        <span class="input-group-text bg-light border-0 text-muted">To</span>
+                        <input type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")" class="form-control border-light-subtle" />
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm px-3 fw-semibold">
+                        <i class="bi bi-funnel me-1"></i>Filter
+                    </button>
+                </div>
+            </form>
+
+            <div class="btn-group shadow-sm">
+                <button type="button" class="btn btn-outline-dark btn-sm px-3 py-2 fw-semibold" data-print="all" title="Print the whole report">
+                    <i class="bi bi-printer me-1"></i>Print All
+                </button>
+                <button type="button" class="btn btn-outline-dark btn-sm dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="visually-hidden">Choose a section to print</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><button type="button" class="dropdown-item" data-print="all">Everything</button></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><button type="button" class="dropdown-item" data-print="summary">Summary</button></li>
+                    <li><button type="button" class="dropdown-item" data-print="daily">Daily sales breakdown</button></li>
+                    <li><button type="button" class="dropdown-item" data-print="top">Top moving tires &amp; parts</button></li>
+                    <li><button type="button" class="dropdown-item" data-print="stock">Stock value by location</button></li>
+                    <li><button type="button" class="dropdown-item" data-print="low">Low stock &amp; reorder watchlist</button></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Summary Row -->
+    <div class="row g-3 mb-4 report-section" data-section="summary">
+        <div class="col-sm-6 col-xl-3 col-print-6">
+            <div class="card border-0 shadow-sm h-100 kpi-card kpi-revenue">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="text-uppercase text-muted fw-semibold small mb-1">Total Sales</div>
+                            <h3 class="fw-bold text-dark mb-1">@AppRuntime.Money(totalRevenue)</h3>
+                            <span class="badge bg-primary-subtle text-primary">@totalReceipts receipt(s)</span>
+                        </div>
+                        <div class="p-2 bg-primary-subtle text-primary rounded-3 d-print-none">
+                            <i class="bi bi-cash-stack fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3 col-print-6">
+            <div class="card border-0 shadow-sm h-100 kpi-card kpi-margin">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="text-uppercase text-muted fw-semibold small mb-1">Gross Margin</div>
+                            <h3 class="fw-bold text-success mb-1">@AppRuntime.Money(totalMargin)</h3>
+                            <span class="text-muted small">Net of VAT &amp; cost</span>
+                        </div>
+                        <div class="p-2 bg-success-subtle text-success rounded-3 d-print-none">
+                            <i class="bi bi-graph-up-arrow fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3 col-print-6">
+            <div class="card border-0 shadow-sm h-100 kpi-card kpi-stock">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="text-uppercase text-muted fw-semibold small mb-1">Stock Valuation</div>
+                            <h3 class="fw-bold text-dark mb-1">@AppRuntime.Money(totalStockValue)</h3>
+                            <span class="text-muted small">@totalStockUnits.ToString("N0") units on hand</span>
+                        </div>
+                        <div class="p-2 bg-secondary-subtle text-dark rounded-3 d-print-none">
+                            <i class="bi bi-box-seam fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3 col-print-6">
+            <div class="card border-0 shadow-sm h-100 kpi-card kpi-alert">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="text-uppercase text-muted fw-semibold small mb-1">Reorder Alerts</div>
+                            <h3 class="fw-bold @(lowStockCount > 0 ? "text-danger" : "text-dark") mb-1">@lowStockCount Item(s)</h3>
+                            <a asp-controller="Purchasing" asp-action="Reorder" class="small text-decoration-none fw-semibold d-print-none">
+                                View suggestions <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                        <div class="p-2 @(lowStockCount > 0 ? "bg-danger-subtle text-danger" : "bg-light text-muted") rounded-3 d-print-none">
+                            <i class="bi bi-exclamation-triangle fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sales by Day Card -->
+    <div class="card border-0 shadow-sm mb-4 report-section" data-section="daily">
+        <div class="card-header bg-white border-bottom py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h5 class="fw-bold mb-0"><i class="bi bi-calendar3 text-primary me-2 d-print-none"></i>Daily Sales Breakdown</h5>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                @if (Model.VoidedCount > 0)
+                {
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2">
+                        <i class="bi bi-slash-circle me-1 d-print-none"></i>Voided: @Model.VoidedCount receipt(s) (@AppRuntime.Money(Model.VoidedTotal))
+                    </span>
+                }
+                else
+                {
+                    <span class="text-muted small">No voided receipts in period</span>
+                }
+                <button type="button" class="btn btn-sm btn-outline-secondary d-print-none" data-print="daily"><i class="bi bi-printer me-1"></i>Print</button>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle table-garage mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Date</th>
+                        <th class="text-end">Receipts</th>
+                        <th class="text-end">Net Sales</th>
+                        <th class="text-end">VAT</th>
+                        <th class="text-end">Total</th>
+                        <th class="text-end pe-4">Gross Margin</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Days.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-5">
+                                No sales recorded in this date range.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var d in Model.Days)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-medium">@d.Day.ToString("ddd, MMM dd, yyyy")</td>
+                                <td class="text-end"><span class="badge bg-light text-dark border">@d.Count</span></td>
+                                <td class="text-end font-monospace">@AppRuntime.Money(d.Net)</td>
+                                <td class="text-end font-monospace text-muted">@AppRuntime.Money(d.Tax)</td>
+                                <td class="text-end font-monospace fw-semibold">@AppRuntime.Money(d.Total)</td>
+                                <td class="text-end pe-4 font-monospace text-success fw-semibold">@AppRuntime.Money(d.Margin)</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                @if (Model.Days.Count > 0)
+                {
+                    <tfoot class="table-light fw-bold border-top-2">
+                        <tr>
+                            <td class="ps-4">Period Total</td>
+                            <td class="text-end">@totalReceipts</td>
+                            <td class="text-end font-monospace">@AppRuntime.Money(Model.Days.Sum(x => x.Net))</td>
+                            <td class="text-end font-monospace">@AppRuntime.Money(Model.Days.Sum(x => x.Tax))</td>
+                            <td class="text-end font-monospace text-primary">@AppRuntime.Money(totalRevenue)</td>
+                            <td class="text-end pe-4 font-monospace text-success">@AppRuntime.Money(totalMargin)</td>
+                        </tr>
+                    </tfoot>
+                }
+            </table>
+        </div>
+    </div>
+
+    <!-- Middle Row: Best Sellers & Stock Valuation -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7 report-section" data-section="top">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center gap-2">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-trophy text-warning me-2 d-print-none"></i>Top Moving Tires &amp; Parts</h5>
+                    <button type="button" class="btn btn-sm btn-outline-secondary d-print-none" data-print="top"><i class="bi bi-printer me-1"></i>Print</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle table-garage mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">SKU</th>
+                                <th>Item Description</th>
+                                <th class="text-end">Units Sold</th>
+                                <th class="text-end pe-4">Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var t in Model.Top)
+                            {
+                                <tr>
+                                    <td class="ps-4"><span class="sku-badge">@t.Sku</span></td>
+                                    <td class="fw-medium">@t.Name</td>
+                                    <td class="text-end"><span class="badge bg-primary-subtle text-primary rounded-pill px-2">@t.Units</span></td>
+                                    <td class="text-end pe-4 font-monospace fw-semibold">@AppRuntime.Money(t.Revenue)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5 report-section" data-section="stock">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center gap-2">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-geo-alt text-primary me-2 d-print-none"></i>Stock Value by Location</h5>
+                    <button type="button" class="btn btn-sm btn-outline-secondary d-print-none" data-print="stock"><i class="bi bi-printer me-1"></i>Print</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle table-garage mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Bay / Location</th>
+                                <th class="text-end">Units</th>
+                                <th class="text-end pe-4">Avg. Cost Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var v in Model.Values)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-medium">
+                                        <i class="bi bi-building text-muted me-2 d-print-none"></i>@v.Location
+                                    </td>
+                                    <td class="text-end font-monospace">@v.Units</td>
+                                    <td class="text-end pe-4 font-monospace fw-semibold">@AppRuntime.Money(v.Value)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Critical Low Stock Alert Card -->
+    <div class="card border-0 shadow-sm report-section" data-section="low">
+        <div class="card-header bg-white border-bottom py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-exclamation-octagon text-danger me-2 d-print-none"></i>Low Stock &amp; Reorder Watchlist
+            </h5>
+            <div class="d-flex flex-wrap gap-2 d-print-none">
+                <a asp-controller="Purchasing" asp-action="Reorder" class="btn btn-sm btn-outline-danger fw-semibold">
+                    <i class="bi bi-cart-plus me-1"></i>Open Reorder Suggestions
+                </a>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-print="low"><i class="bi bi-printer me-1"></i>Print</button>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle table-garage mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">SKU</th>
+                        <th>Item Name</th>
+                        <th class="text-end">On Hand</th>
+                        <th class="text-end">Reserved</th>
+                        <th class="text-end">Available</th>
+                        <th class="text-end pe-4">Reorder Point</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Low.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-success py-4 fw-medium">
+                                All SKUs are above their minimum reorder points.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var l in Model.Low)
+                        {
+                            var available = l.OnHand - l.Reserved;
+                            <tr>
+                                <td class="ps-4"><span class="sku-badge">@l.Sku</span></td>
+                                <td class="fw-medium">@l.Name</td>
+                                <td class="text-end font-monospace">@l.OnHand</td>
+                                <td class="text-end font-monospace text-muted">@l.Reserved</td>
+                                <td class="text-end">
+                                    <span class="badge @(available <= 0 ? "bg-danger" : "bg-danger-subtle text-danger") px-2 py-1">
+                                        @available
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4 font-monospace fw-semibold">@l.ReorderPoint</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        // data-print="all" prints everything; any other value prints only the matching .report-section.
+        document.querySelectorAll('[data-print]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var key = btn.getAttribute('data-print');
+                var target = key === 'all' ? null : document.querySelector('.report-section[data-section="' + key + '"]');
+                if (key !== 'all' && !target) return;
+
+                var cleanup = function () {
+                    document.body.classList.remove('print-single');
+                    document.querySelectorAll('.print-target').forEach(function (el) { el.classList.remove('print-target'); });
+                    window.removeEventListener('afterprint', cleanup);
+                };
+                if (target) {
+                    target.classList.add('print-target');
+                    document.body.classList.add('print-single');
+                    window.addEventListener('afterprint', cleanup);
+                }
+                window.print();
+            });
+        });
+    </script>
+}

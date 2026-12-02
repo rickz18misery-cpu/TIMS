@@ -1,0 +1,34 @@
+@model List<Location>
+@{ ViewData["Title"] = "Locations"; var admin = User.Has(Permission.ManageAdmin); }
+<h3>Locations</h3>
+<table class="table table-sm bg-white col-md-8">
+    <thead><tr><th>Name</th><th>Allow negative stock</th><th>Active</th><th></th></tr></thead>
+    @foreach (var l in Model)
+    {
+        <tr>
+        @if (admin)
+        {
+            <form asp-action="Save" method="post">
+                <input type="hidden" name="id" value="@l.Id" />
+                <td><input name="name" value="@l.Name" class="form-control form-control-sm" /></td>
+                <td><input type="checkbox" name="allowNegativeStock" value="true" checked="@l.AllowNegativeStock" /></td>
+                <td><input type="checkbox" name="isActive" value="true" checked="@l.IsActive" /><input type="hidden" name="isActive" value="false" /></td>
+                <td><button class="btn btn-sm btn-outline-primary">Save</button></td>
+            </form>
+        }
+        else
+        {
+            <td>@l.Name</td><td>@(l.AllowNegativeStock ? "Yes" : "No")</td><td>@(l.IsActive ? "Yes" : "No")</td><td></td>
+        }
+        </tr>
+    }
+</table>
+@if (admin)
+{
+    <form asp-action="Save" method="post" class="d-flex gap-2 col-md-6">
+        <input type="hidden" name="id" value="0" />
+        <input name="name" class="form-control" placeholder="New location name" />
+        <label class="form-check-label text-nowrap pt-2"><input type="checkbox" name="allowNegativeStock" value="true" /> Negative stock</label>
+        <button class="btn btn-primary">Add</button>
+    </form>
+}

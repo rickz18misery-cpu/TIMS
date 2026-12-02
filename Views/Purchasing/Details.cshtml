@@ -1,0 +1,55 @@
+@model PurchaseOrder
+@{
+    ViewData["Title"] = Model.Number;
+    var receipts = (List<StockReceipt>)ViewBag.Receipts;
+    var cost = User.Has(Permission.ViewCost);
+    var canPo = User.Has(Permission.CreatePo);
+    var total = Model.Lines.Sum(l => l.Quantity * l.UnitCost);
+    var subject = Uri.EscapeDataString("Purchase order " + Model.Number);
+    var bodyText = Uri.EscapeDataString("Please find purchase order " + Model.Number + " below.\n\n" +
+        string.Join("\n", Model.Lines.Select(l => l.Product.Sku + "  " + l.Product.Name + "  x " + l.Quantity)));
+}
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div><h3 class="mb-0">@Model.Number</h3><div class="text-muted">@Model.Supplier.Name - @Model.Status</div></div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Print" asp-route-id="@Model.Id" target="_blank">Print / PDF</a>
+        @if (!string.IsNullOrEmpty(Model.Supplier.Email) && Model.Status != PoStatus.Draft && Model.Status != PoStatus.Cancelled)
+        {
+            <a class="btn btn-outline-secondary" href="mailto:@Model.Supplier.Email?subject=@subject&body=@bodyText">Email</a>
+        }
+        @if (canPo && Model.Status == PoStatus.Draft)
+        {
+            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+            <form asp-action="Send" asp-route-id="@Model.Id" method="post"><button class="btn btn-primary">Mark as sent</button></form>
+        }
+        @if (User.Has(Permission.StockIn) && (Model.Status == PoStatus.Sent || Model.Status == PoStatus.PartlyReceived))
+        {
+            <a class="btn btn-success" asp-controller="StockIn" asp-action="Po" asp-route-id="@Model.Id">Receive</a>
+        }
+        @if (canPo && (Model.Status == PoStatus.Draft || (Model.Status == PoStatus.Sent && User.IsManager())))
+        {
+            <form asp-action="Cancel" asp-route-id="@Model.Id" method="post"><button class="btn btn-outline-danger" onclick="return confirm('Cancel this order?')">Cancel order</button></form>
+        }
+        @if (canPo && User.IsManager() && Model.Status == PoStatus.PartlyReceived)
+        {
+            <form asp-action="Close" asp-route-id="@Model.Id" method="post"><button class="btn btn-outline-warning" onclick="return confirm('Close with outstanding quantities?')">Close</button></form>
+        }
+    </div>
+</div>
+<p>Order date @Model.OrderDate.ToString("yyyy-MM-dd"), expected @(Model.ExpectedDate?.ToString("yyyy-MM-dd") ?? "-")@(Model.SentAt.HasValue ? ", sent " + Model.SentAt.Value.ToString("yyyy-MM-dd HH:mm") : ""). @Model.Notes</p>
+<table class="table table-sm bg-white">
+    <thead><tr><th>SKU</th><th>Product</th><th class="text-end">Ordered</th><th class="text-end">Received</th><th class="text-end">Outstanding</th>@if (cost) {<th class="money">Unit cost</th><th class="money">Line total</th>}</tr></thead>
+    @foreach (var l in Model.Lines)
+    {
+        <tr><td><a asp-controller="Products" asp-action="Details" asp-route-id="@l.ProductId">@l.Product.Sku</a></td><td>@l.Product.Brand.Name @l.Product.Name @l.Product.SizeText</td>
+            <td class="text-end">@l.Quantity</td><td class="text-end">@l.ReceivedQuantity</td><td class="text-end">@l.Outstanding</td>
+            @if (cost) {<td class="money">@AppRuntime.Money(l.UnitCost)</td><td class="money">@AppRuntime.Money(l.Quantity * l.UnitCost)</td>}</tr>
+    }
+    @if (cost) { <tfoot><tr><th colspan="6" class="text-end">Total</th><th class="money">@AppRuntime.Money(total)</th></tr></tfoot> }
+</table>
+@if (receipts.Count > 0)
+{
+    <h5>Receipts</h5>
+    <ul>@foreach (var r in receipts) { <li><a asp-controller="StockIn" asp-action="Details" asp-route-id="@r.Id">@r.Number</a> - @r.Date.ToString("yyyy-MM-dd") - invoice @r.InvoiceNo</li> }</ul>
+}
+<a asp-action="Index">Back to list</a>

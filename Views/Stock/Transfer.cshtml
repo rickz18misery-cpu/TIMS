@@ -1,0 +1,24 @@
+@{ ViewData["Title"] = "Transfer stock"; }
+<h3>Transfer stock</h3>
+<form asp-action="Transfer" method="post" class="col-lg-6">
+    <div asp-validation-summary="All" class="alert alert-danger"></div>
+    <div class="mb-3"><label class="form-label">SKU or barcode *</label><input name="sku" value="@ViewBag.Sku" class="form-control" id="sku" />
+        <div class="form-text" id="info"></div></div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-4"><label class="form-label">From *</label><select name="fromId" asp-items="(SelectList)ViewBag.Locations" class="form-select"></select></div>
+        <div class="col-md-4"><label class="form-label">To *</label>
+            <select name="toId" class="form-select">@foreach (var l in (SelectList)ViewBag.Locations) { <option value="@l.Value" selected="@(l.Value == (ViewBag.ToId?.ToString()))">@l.Text</option> }</select></div>
+        <div class="col-md-4"><label class="form-label">Quantity *</label><input name="quantity" type="number" min="1" value="@ViewBag.Qty" class="form-control" /></div>
+    </div>
+    <div class="mb-3"><label class="form-label">Serial numbers (serialized items only)</label><textarea name="serials" class="form-control" rows="2">@ViewBag.Serials</textarea></div>
+    <button class="btn btn-primary">Transfer</button>
+</form>
+@section Scripts {
+<script>
+    document.getElementById('sku').addEventListener('change', async e => {
+        const r = await fetch('@Url.Action("Lookup", "Products")?q=' + encodeURIComponent(e.target.value));
+        const list = await r.json();
+        document.getElementById('info').textContent = list.length ? list[0].sku + ' - ' + list[0].text + (list[0].serialized ? ' (serialized)' : '') : 'Not found';
+    });
+</script>
+}

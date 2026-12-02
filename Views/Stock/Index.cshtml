@@ -1,0 +1,38 @@
+@model List<StockRow>
+@using TireInventoryManagement.Controllers
+@{ ViewData["Title"] = "Stock view"; var locs = (List<Location>)ViewBag.Locs; }
+<h3>Stock view</h3>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3"><input name="q" value="@ViewBag.Q" class="form-control" placeholder="SKU, name, brand or barcode" /></div>
+    <div class="col-md-2"><select name="locationId" asp-items="(SelectList)ViewBag.Locations" class="form-select"><option value="">All locations</option></select></div>
+    <div class="col-md-2"><select name="type" class="form-select">
+        <option value="">All types</option>
+        @foreach (var t in new[] { ProductType.Tire, ProductType.Wheel, ProductType.Part })
+        {
+            <option value="@t" selected="@(Context.Request.Query["type"] == t.ToString())">@t</option>
+        }
+    </select></div>
+    <div class="col-md-3 pt-2">
+        <label class="me-2"><input type="checkbox" name="lowOnly" value="true" checked="@((bool)ViewBag.LowOnly)" /> Low stock only</label>
+        <label><input type="checkbox" name="hideZero" value="true" checked="@((bool)ViewBag.HideZero)" /> Hide zero stock</label>
+    </div>
+    <div class="col-md-2"><button class="btn btn-outline-secondary">Filter</button></div>
+</form>
+<table class="table table-sm table-striped bg-white">
+    <thead><tr><th>SKU</th><th>Product</th><th>Location</th><th class="text-end">On hand</th><th class="text-end">Reserved</th><th class="text-end">Available</th><th>DOT (oldest first)</th><th>Reorder point</th></tr></thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        var low = r.Product.ReorderPoint > 0 && r.OnHand - r.Reserved <= r.Product.ReorderPoint;
+        <tr class="@(low ? "table-warning" : "")">
+            <td><a data-modal="view" asp-controller="Products" asp-action="Details" asp-route-id="@r.Product.Id">@r.Product.Sku</a></td>
+            <td>@r.Product.Brand.Name @r.Product.Name @r.Product.SizeText</td>
+            <td>@foreach (var l in r.Levels) { <div>@l.Location.Name: @l.OnHand / @l.Reserved / @(l.OnHand - l.Reserved)</div> }</td>
+            <td class="text-end">@r.OnHand</td><td class="text-end">@r.Reserved</td><td class="text-end fw-bold">@(r.OnHand - r.Reserved)</td>
+            <td>@foreach (var d in r.Dots) { <span class="badge bg-light text-dark border">@d.DotCode x @d.Quantity</span> }</td>
+            <td>@(r.Product.ReorderPoint > 0 ? r.Product.ReorderPoint.ToString() : "")</td>
+        </tr>
+    }
+    </tbody>
+</table>
+<div class="text-muted small">Location column shows on hand / reserved / available. Reserved stock is held by open quotes.</div>

@@ -1,0 +1,145 @@
+@model Customer
+@{
+    ViewData["Title"] = Model.Id == 0 ? "New customer" : "Edit customer";
+}
+
+<style>
+    .cust-icon-badge {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        background-color: #eff6ff;
+        color: #2563eb;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+
+    .manager-tile {
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 1rem;
+    }
+
+    .validation-summary-valid {
+        display: none;
+    }
+
+    .validation-summary-errors ul {
+        margin-bottom: 0;
+        padding-left: 1.2rem;
+    }
+
+    /* Full-width layout inside modal pop-up */
+    .modal .cust-shell {
+        width: 100%;
+        padding: 0.25rem 0.5rem 0.5rem;
+    }
+
+    .modal .cust-card {
+        border: 0;
+        box-shadow: none !important;
+        background: transparent;
+    }
+
+    .modal .cust-card-body {
+        padding: 0 !important;
+    }
+
+    /* Standalone full-page fallback if opened outside modal */
+    body:not(.modal-open) .cust-shell {
+        max-width: 640px;
+        margin: 1.5rem auto;
+    }
+
+    body:not(.modal-open) .cust-card {
+        border: 0;
+        border-top: 4px solid #2563eb;
+        border-radius: 14px;
+    }
+
+    body:not(.modal-open) .cust-card-body {
+        padding: 2rem;
+    }
+</style>
+
+<div class="cust-shell">
+
+    <!-- Header -->
+    <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
+        <div class="cust-icon-badge">
+            <i class="bi bi-person-vcard-fill"></i>
+        </div>
+        <div>
+            <h4 class="fw-bold text-dark mb-0">@ViewData["Title"]</h4>
+            <p class="text-muted small mb-0">Customer contact profile and counter pricing terms</p>
+        </div>
+    </div>
+
+    <!-- Form Container -->
+    <div class="card cust-card">
+        <div class="card-body cust-card-body">
+            <form asp-action="Save" method="post">
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="All" class="alert alert-danger py-2 px-3 small mb-3"></div>
+                }
+                <input type="hidden" asp-for="Id" />
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label fw-semibold small text-dark">Name <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted"><i class="bi bi-person"></i></span>
+                        <input asp-for="Name" class="form-control" placeholder="Customer or fleet account name" autofocus />
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label fw-semibold small text-dark">Phone</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted"><i class="bi bi-telephone"></i></span>
+                            <input asp-for="Phone" class="form-control font-monospace" placeholder="e.g. 0917 123 4567" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label fw-semibold small text-dark">Email</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted"><i class="bi bi-envelope"></i></span>
+                            <input asp-for="Email" class="form-control" placeholder="customer@example.com" />
+                        </div>
+                    </div>
+                </div>
+
+                @if (User.IsManager())
+                {
+                    <div class="manager-tile mb-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <label asp-for="PriceLevelDiscountPct" class="form-label fw-semibold small text-dark mb-0">
+                                Price level discount % <span class="text-muted fw-normal">(off retail)</span>
+                            </label>
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                                <i class="bi bi-shield-check me-1"></i>Manager
+                            </span>
+                        </div>
+                        <div class="input-group" style="max-width: 240px;">
+                            <input asp-for="PriceLevelDiscountPct" type="number" step="0.1" class="form-control font-monospace" />
+                            <span class="input-group-text bg-white text-muted">%</span>
+                        </div>
+                    </div>
+                }
+
+                <div class="d-flex align-items-center justify-content-end gap-2 pt-3 border-top">
+                    <a class="btn btn-outline-secondary px-3" asp-action="Index" data-bs-dismiss="modal">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-4 fw-semibold shadow-sm">
+                        <i class="bi bi-check2 me-1"></i>Save
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>

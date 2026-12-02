@@ -1,0 +1,254 @@
+@model AppSetting
+@{
+    ViewData["Title"] = "Settings";
+}
+
+<style>
+    body {
+        background-color: #f4f6f9;
+    }
+    .settings-section-card {
+        border: 0;
+        border-radius: 14px;
+    }
+    .settings-icon-badge {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+    .switch-tile {
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 0.65rem 0.9rem;
+        height: 100%;
+        display: flex;
+        align-items: center;
+    }
+    .validation-summary-valid {
+        display: none;
+    }
+    .validation-summary-errors ul {
+        margin-bottom: 0;
+        padding-left: 1.2rem;
+    }
+</style>
+
+<div class="container-fluid py-3 px-lg-4">
+    <div class="row justify-content-center">
+        <div class="col-xl-10 col-xxl-9">
+
+            <!-- Page Header -->
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+                <div>
+                    <h2 class="fw-bold text-dark mb-1">
+                        <i class="bi bi-gear-fill text-primary me-2"></i>Settings
+                    </h2>
+                    <p class="text-muted small mb-0">Configure shop profile, receipt numbering, DOT age alerts, and counter approval thresholds</p>
+                </div>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-sm align-self-start align-self-sm-center">
+                    <i class="bi bi-arrow-left me-1"></i>Dashboard
+                </a>
+            </div>
+
+            <form asp-action="Settings" method="post">
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="All" class="alert alert-danger py-2 px-3 small mb-4"></div>
+                }
+                <input type="hidden" asp-for="Id" />
+
+                <!-- 1. Shop Profile & Tax -->
+                <div class="card shadow-sm settings-section-card mb-4">
+                    <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-3">
+                        <span class="settings-icon-badge bg-primary-subtle text-primary">
+                            <i class="bi bi-shop"></i>
+                        </span>
+                        <div>
+                            <h5 class="fw-bold text-dark mb-0">Shop</h5>
+                            <div class="text-muted small">Business identity, tax registration, currency, and regional defaults</div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="ShopName" class="form-label fw-semibold small text-dark"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted"><i class="bi bi-building"></i></span>
+                                    <input asp-for="ShopName" class="form-control" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="TaxNumber" class="form-label fw-semibold small text-dark"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted"><i class="bi bi-hash"></i></span>
+                                    <input asp-for="TaxNumber" class="form-control font-monospace" />
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="ShopAddress" class="form-label fw-semibold small text-dark"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted"><i class="bi bi-geo-alt"></i></span>
+                                    <input asp-for="ShopAddress" class="form-control" />
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="CurrencySymbol" class="form-label fw-semibold small text-dark"></label>
+                                <input asp-for="CurrencySymbol" class="form-control font-monospace" />
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="TimeZoneId" class="form-label fw-semibold small text-dark"></label>
+                                <input asp-for="TimeZoneId" class="form-control font-monospace" />
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="TaxRatePct" class="form-label fw-semibold small text-dark"></label>
+                                <div class="input-group">
+                                    <input asp-for="TaxRatePct" class="form-control font-monospace" />
+                                    <span class="input-group-text bg-light text-muted">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Receipts & Warranty -->
+                <div class="card shadow-sm settings-section-card mb-4">
+                    <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-3">
+                        <span class="settings-icon-badge bg-info-subtle text-info">
+                            <i class="bi bi-receipt"></i>
+                        </span>
+                        <div>
+                            <h5 class="fw-bold text-dark mb-0">Receipts</h5>
+                            <div class="text-muted small">Sequence formatting, tire DOT printing, and customer warranty footer</div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-sm-6 col-md-3">
+                                <label asp-for="ReceiptPrefix" class="form-label fw-semibold small text-dark"></label>
+                                <input asp-for="ReceiptPrefix" class="form-control font-monospace" />
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <label asp-for="ReceiptDigits" class="form-label fw-semibold small text-dark"></label>
+                                <input asp-for="ReceiptDigits" class="form-control font-monospace" />
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <div class="switch-tile">
+                                    <div class="form-check form-switch mb-0">
+                                        <input asp-for="ReceiptIncludeYear" class="form-check-input" role="switch" />
+                                        <label asp-for="ReceiptIncludeYear" class="form-check-label fw-medium small"></label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <div class="switch-tile">
+                                    <div class="form-check form-switch mb-0">
+                                        <input asp-for="ReceiptResetYearly" class="form-check-input" role="switch" />
+                                        <label asp-for="ReceiptResetYearly" class="form-check-label fw-medium small"></label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="WarrantyText" class="form-label fw-semibold small text-dark"></label>
+                                <textarea asp-for="WarrantyText" class="form-control" rows="2"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <div class="switch-tile">
+                                    <div class="form-check form-switch mb-0">
+                                        <input asp-for="ShowDotOnReceipt" class="form-check-input" role="switch" />
+                                        <label asp-for="ShowDotOnReceipt" class="form-check-label fw-medium small"></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Limits & Guardrails -->
+                <div class="card shadow-sm settings-section-card mb-4">
+                    <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-3">
+                        <span class="settings-icon-badge bg-warning-subtle text-warning-emphasis">
+                            <i class="bi bi-sliders"></i>
+                        </span>
+                        <div>
+                            <h5 class="fw-bold text-dark mb-0">Limits and rules</h5>
+                            <div class="text-muted small">Margin guardrails, tire DOT age thresholds, quote validity, and approval triggers</div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-sm-6 col-md-4">
+                                <label asp-for="CounterDiscountLimitPct" class="form-label fw-semibold small text-dark"></label>
+                                <div class="input-group">
+                                    <input asp-for="CounterDiscountLimitPct" class="form-control font-monospace" />
+                                    <span class="input-group-text bg-light text-muted">%</span>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-4">
+                                <label asp-for="MinMarginPct" class="form-label fw-semibold small text-dark"></label>
+                                <div class="input-group">
+                                    <input asp-for="MinMarginPct" class="form-control font-monospace" />
+                                    <span class="input-group-text bg-light text-muted">%</span>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-4">
+                                <label asp-for="PriceChangeFlagPct" class="form-label fw-semibold small text-dark"></label>
+                                <div class="input-group">
+                                    <input asp-for="PriceChangeFlagPct" class="form-control font-monospace" />
+                                    <span class="input-group-text bg-light text-muted">%</span>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-4">
+                                <label asp-for="AdjustmentApprovalValue" class="form-label fw-semibold small text-dark"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted font-monospace">@Model.CurrencySymbol</span>
+                                    <input asp-for="AdjustmentApprovalValue" class="form-control font-monospace" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-4">
+                                <label asp-for="ReturnLimitValue" class="form-label fw-semibold small text-dark"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted font-monospace">@Model.CurrencySymbol</span>
+                                    <input asp-for="ReturnLimitValue" class="form-control font-monospace" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-4">
+                                <label asp-for="DotMaxAgeYears" class="form-label fw-semibold small text-dark"></label>
+                                <div class="input-group">
+                                    <input asp-for="DotMaxAgeYears" class="form-control font-monospace" />
+                                    <span class="input-group-text bg-light text-muted">yrs</span>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-4">
+                                <label asp-for="QuoteExpiryDays" class="form-label fw-semibold small text-dark"></label>
+                                <div class="input-group">
+                                    <input asp-for="QuoteExpiryDays" class="form-control font-monospace" />
+                                    <span class="input-group-text bg-light text-muted">days</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Save Action Bar -->
+                <div class="card shadow-sm settings-section-card">
+                    <div class="card-body py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span class="text-muted small">
+                            <i class="bi bi-info-circle me-1"></i>Changes apply immediately across counter POS, receipts, and stock rules.
+                        </span>
+                        <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold shadow-sm">
+                            <i class="bi bi-check2-circle me-1"></i>Save settings
+                        </button>
+                    </div>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>

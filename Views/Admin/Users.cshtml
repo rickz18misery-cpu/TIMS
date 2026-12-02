@@ -1,0 +1,224 @@
+@model List<User>
+@{
+    ViewData["Title"] = "Users";
+    var activeCount = Model.Count(x => x.IsActive);
+}
+
+<style>
+    body {
+        background-color: #f4f6f9;
+    }
+    .users-card {
+        border: 0;
+        border-radius: 14px;
+    }
+    .users-table thead th {
+        background-color: #f8fafc;
+        color: #475569;
+        font-size: 0.76rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        border-bottom: 2px solid #e2e8f0;
+        white-space: nowrap;
+    }
+    .user-badge {
+        font-family: var(--bs-font-monospace);
+        background-color: #f1f5f9;
+        color: #0f172a;
+        padding: 0.25rem 0.55rem;
+        border-radius: 6px;
+        font-size: 0.84rem;
+        font-weight: 600;
+    }
+</style>
+
+<div class="container-fluid py-3 px-lg-4">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">
+                <i class="bi bi-people-fill text-primary me-2"></i>Users
+            </h2>
+            <p class="text-muted small mb-0">Manage shop staff accounts, assigned roles, active status, and password resets</p>
+        </div>
+        <div class="d-flex gap-2 align-self-start align-self-sm-center">
+            <span class="badge bg-white text-dark border shadow-sm px-3 py-2">
+                <i class="bi bi-person-check text-success me-1"></i>@activeCount active / @Model.Count total
+            </span>
+        </div>
+    </div>
+
+    <!-- Hidden Row Forms (kept outside table for valid HTML5 structure) -->
+    @foreach (var u in Model)
+    {
+        <form id="f@(u.Id)" asp-action="SaveUser" method="post">
+            <input type="hidden" name="id" value="@u.Id" />
+            <input type="hidden" name="userName" value="@u.UserName" />
+        </form>
+    }
+
+    <!-- Existing Users Table Card -->
+    <div class="card shadow-sm users-card mb-4">
+        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold text-dark mb-0">
+                <i class="bi bi-person-lines-fill text-primary me-2"></i>Staff Accounts
+            </h5>
+            <span class="text-muted small">Edit a row and click Save to update</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle users-table mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">User name</th>
+                        <th>Full name</th>
+                        <th>Role</th>
+                        <th class="text-center">Active</th>
+                        <th>New password</th>
+                        <th class="text-end pe-4">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-5">
+                                <i class="bi bi-person-x fs-2 d-block mb-2"></i>
+                                No users found.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var u in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 text-nowrap">
+                                    <span class="user-badge">@u.UserName</span>
+                                </td>
+                                <td style="min-width: 190px;">
+                                    <input form="f@(u.Id)"
+                                           name="fullName"
+                                           value="@u.FullName"
+                                           class="form-control form-control-sm"
+                                           required
+                                           maxlength="100" />
+                                </td>
+                                <td style="min-width: 150px;">
+                                    <select form="f@(u.Id)" name="role" class="form-select form-select-sm">
+                                        @foreach (var r in Enum.GetValues(typeof(Role)).Cast<Role>())
+                                        {
+                                            <option value="@r" selected="@(r == u.Role)">@r</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td class="text-center">
+                                    <div class="form-check form-switch d-inline-flex justify-content-center mb-0">
+                                        <input form="f@(u.Id)"
+                                               type="checkbox"
+                                               name="isActive"
+                                               value="true"
+                                               checked="@u.IsActive"
+                                               class="form-check-input"
+                                               role="switch"
+                                               aria-label="Active status for @u.UserName" />
+                                    </div>
+                                </td>
+                                <td style="min-width: 200px;">
+                                    <input form="f@(u.Id)"
+                                           type="password"
+                                           name="password"
+                                           class="form-control form-control-sm"
+                                           placeholder="Leave empty to keep"
+                                           autocomplete="new-password" />
+                                </td>
+                                <td class="text-end pe-4 text-nowrap">
+                                    <button form="f@(u.Id)" type="submit" class="btn btn-sm btn-primary fw-semibold px-3">
+                                        <i class="bi bi-check2 me-1"></i>Save
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- New User Card -->
+    <div class="card shadow-sm users-card" style="max-width: 760px;">
+        <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+            <span class="badge bg-primary-subtle text-primary p-2 rounded-3">
+                <i class="bi bi-person-plus-fill fs-6"></i>
+            </span>
+            <div>
+                <h5 class="fw-bold text-dark mb-0">New user</h5>
+                <div class="text-muted small">Create a new shop login account</div>
+            </div>
+        </div>
+        <div class="card-body p-4">
+            <form asp-action="SaveUser" method="post" class="row g-3">
+                <input type="hidden" name="id" value="0" />
+                <input type="hidden" name="isActive" value="true" />
+
+                <div class="col-md-6">
+                    <label for="newUserName" class="form-label fw-semibold small text-dark">User name</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted"><i class="bi bi-person"></i></span>
+                        <input id="newUserName"
+                               name="userName"
+                               class="form-control font-monospace"
+                               placeholder="e.g. jdelacruz"
+                               required
+                               maxlength="50" />
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="newFullName" class="form-label fw-semibold small text-dark">Full name</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted"><i class="bi bi-card-text"></i></span>
+                        <input id="newFullName"
+                               name="fullName"
+                               class="form-control"
+                               placeholder="e.g. Juan Dela Cruz"
+                               required
+                               maxlength="100" />
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="newUserRole" class="form-label fw-semibold small text-dark">Role</label>
+                    <select id="newUserRole" name="role" class="form-select">
+                        @foreach (var r in Enum.GetValues(typeof(Role)).Cast<Role>())
+                        {
+                            <option value="@r">@r</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="newUserPassword" class="form-label fw-semibold small text-dark">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted"><i class="bi bi-lock"></i></span>
+                        <input id="newUserPassword"
+                               name="password"
+                               type="password"
+                               class="form-control"
+                               placeholder="Min 8 characters"
+                               required
+                               minlength="8"
+                               autocomplete="new-password" />
+                    </div>
+                </div>
+
+                <div class="col-12 pt-1">
+                    <button type="submit" class="btn btn-primary px-4 fw-semibold shadow-sm">
+                        <i class="bi bi-person-plus me-1"></i>Create user
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>

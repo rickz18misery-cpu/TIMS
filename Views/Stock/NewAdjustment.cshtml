@@ -1,0 +1,17 @@
+@using TireInventoryManagement.Services
+@{ ViewData["Title"] = "New adjustment"; }
+<h3>New stock adjustment</h3>
+<p class="text-muted">Use a negative quantity to remove stock. Adjustments above the approval value need a manager. Receipts are never edited; errors are fixed with an adjustment.</p>
+<form asp-action="NewAdjustment" method="post" class="col-lg-6">
+    <div asp-validation-summary="All" class="alert alert-danger"></div>
+    <div class="mb-3"><label class="form-label">SKU or barcode *</label><input name="sku" value="@ViewBag.Sku" class="form-control" /></div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-4"><label class="form-label">Location *</label><select name="locationId" asp-items="(SelectList)ViewBag.Locations" class="form-select"></select></div>
+        <div class="col-md-4"><label class="form-label">Quantity change *</label><input name="change" type="number" value="@ViewBag.Change" class="form-control" /></div>
+        <div class="col-md-4"><label class="form-label">Reason *</label>
+            <select name="reason" class="form-select">@foreach (var r in StockService.ReasonCodes) { <option value="@r" selected="@(r == (string)ViewBag.Reason)">@r</option> }</select></div>
+    </div>
+    <div class="mb-3"><label class="form-label">Note</label><input name="note" value="@ViewBag.Note" class="form-control" maxlength="250" /></div>
+    <div class="mb-3"><label class="form-label">Serial numbers (serialized items only)</label><textarea name="serials" class="form-control" rows="2">@ViewBag.Serials</textarea></div>
+    <button class="btn btn-primary">Submit</button> <a class="btn btn-link" asp-action="Adjustments">Cancel</a>
+</form>

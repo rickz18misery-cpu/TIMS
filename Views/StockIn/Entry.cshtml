@@ -1,0 +1,100 @@
+@model ReceiveInput
+@using TireInventoryManagement.Controllers
+@{
+    var po = ViewBag.Po as PurchaseOrder;
+    ViewData["Title"] = po != null ? "Receive " + po.Number : "Add inventory";
+    var result = ViewBag.Result as ReceiveResult;
+    var locations = (List<Location>)ViewBag.Locations;
+    var names = (Dictionary<int, string>)ViewBag.Names;
+    bool canCost = ViewBag.CanCost;
+    var action = po != null ? "Po" : "Direct";
+}
+<h3>@ViewData["Title"]</h3>
+@if (result != null)
+{
+    if (result.Errors.Count > 0)
+    {
+        <div class="alert alert-danger"><b>Nothing was posted. Fix these problems:</b><ul class="mb-0">@foreach (var e in result.Errors) { <li>@e</li> }</ul></div>
+    }
+    if (result.Warnings.Count > 0)
+    {
+        <div class="alert alert-warning"><b>Warnings:</b><ul class="mb-0">@foreach (var w in result.Warnings) { <li>@w</li> }</ul>
+        @if ((bool)ViewBag.NeedAccept) { <div class="mt-2">Tick "Post anyway" below and submit again to accept these warnings.</div> }</div>
+    }
+}
+<form asp-action="@action" asp-route-id="@(po?.Id)" method="post" id="entry">
+    <div class="row g-3 mb-3">
+        <div class="col-md-3"><label class="form-label">Supplier *</label>
+            @if (po != null) { <input class="form-control" value="@po.Number" disabled /> }
+            else { <select asp-for="SupplierId" asp-items="(SelectList)ViewBag.Suppliers" class="form-select"><option value="">Select</option></select> }
+        </div>
+        <div class="col-md-3"><label class="form-label">Invoice / delivery note no. *</label><input asp-for="InvoiceNo" class="form-control" maxlength="60" /></div>
+        <div class="col-md-2"><label class="form-label">Receiving date</label><input asp-for="Date" type="date" class="form-control" /></div>
+        <div class="col-md-4"><label class="form-label">Notes</label><input asp-for="Notes" class="form-control" maxlength="250" /></div>
+    </div>
+    <div class="table-responsive">
+    <table class="table table-sm bg-white" id="lines">
+        <thead><tr><th>Product</th><th style="width:150px">Location</th><th style="width:90px">Qty</th>@if (canCost) {<th style="width:110px">Unit cost</th>}<th style="width:170px">DOT (tires)</th><th>Serials (serialized)</th><th>Note</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var l in Model.Lines)
+        {
+            <tr>
+                <td>
+                    <input type="hidden" data-f="ProductId" value="@l.ProductId" />
+                    <input type="hidden" data-f="PoLineId" value="@l.PoLineId" />
+                    @if (l.ProductId.HasValue) { <div class="small">@(names.ContainsKey(l.ProductId.Value) ? names[l.ProductId.Value] : "")</div> }
+                    else { <input class="form-control" data-f="Sku" value="@l.Sku" placeholder="SKU or barcode" /> }
+                </td>
+                <td><select class="form-select" data-f="LocationId">@foreach (var loc in locations) { <option value="@loc.Id" selected="@(loc.Id == l.LocationId)">@loc.Name</option> }</select></td>
+                <td><input class="form-control" type="number" min="@(po != null ? 0 : 1)" data-f="Quantity" value="@l.Quantity" /></td>
+                @if (canCost) {<td><input class="form-control" type="number" step="0.01" min="0" data-f="UnitCost" value="@l.UnitCost" /></td>}
+                <td><input class="form-control" data-f="DotCodes" value="@l.DotCodes" placeholder="WWYY or WWYY:qty;WWYY:qty" /></td>
+                <td><textarea class="form-control" rows="1" data-f="Serials">@l.Serials</textarea></td>
+                <td><input class="form-control" data-f="Note" value="@l.Note" /></td>
+                <td>@if (po == null) {<button type="button" class="btn btn-sm btn-link text-danger rm">Remove</button>}</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    </div>
+    @if (po == null) { <button type="button" class="btn btn-outline-secondary" id="add">Add line</button> }
+    @if ((bool)ViewBag.NeedAccept)
+    {
+        <div class="form-check mt-3"><input asp-for="AcceptWarnings" class="form-check-input" /><label class="form-check-label" for="AcceptWarnings">Post anyway</label></div>
+    }
+    <div class="alert alert-secondary mt-3 py-2">Posting is final. Mistakes are corrected with a reversing stock adjustment.</div>
+    <button class="btn btn-primary">Post stock-in</button> <a class="btn btn-link" asp-action="Index">Cancel</a>
+</form>
+@section Scripts {
+<script>
+    const locs = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(locations.Select(l => new { l.Id, l.Name })));
+    const canCost = @(canCost ? "true" : "false");
+    const isPo = @(po != null ? "true" : "false");
+    const body = document.querySelector('#lines tbody');
+    function addRow() {
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+            '<td><input type="hidden" data-f="PoLineId" /><input class="form-control" data-f="Sku" placeholder="SKU or barcode" /></td>' +
+            '<td><select class="form-select" data-f="LocationId">' + locs.map(l => '<option value="' + l.Id + '">' + l.Name + '</option>').join('') + '</select></td>' +
+            '<td><input class="form-control" type="number" min="1" data-f="Quantity" value="1" /></td>' +
+            (canCost ? '<td><input class="form-control" type="number" step="0.01" min="0" data-f="UnitCost" /></td>' : '') +
+            '<td><input class="form-control" data-f="DotCodes" placeholder="WWYY or WWYY:qty;WWYY:qty" /></td>' +
+            '<td><textarea class="form-control" rows="1" data-f="Serials"></textarea></td>' +
+            '<td><input class="form-control" data-f="Note" /></td>' +
+            '<td><button type="button" class="btn btn-sm btn-link text-danger rm">Remove</button></td>';
+        body.appendChild(tr);
+    }
+    const add = document.getElementById('add');
+    if (add) add.onclick = addRow;
+    body.addEventListener('click', e => { if (e.target.classList.contains('rm')) e.target.closest('tr').remove(); });
+    document.getElementById('entry').addEventListener('submit', () => {
+        body.querySelectorAll('tr').forEach((tr, i) => {
+            tr.querySelectorAll('[data-f]').forEach(el => {
+                if (el.type === 'hidden' && !el.value) { el.removeAttribute('name'); return; }
+                el.name = 'Lines[' + i + '].' + el.dataset.f;
+            });
+        });
+    });
+    if (!isPo && !body.children.length) addRow();
+</script>
+}

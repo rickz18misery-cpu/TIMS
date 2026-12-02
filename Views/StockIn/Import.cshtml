@@ -1,0 +1,10 @@
+@{ ViewData["Title"] = "CSV import"; }
+<h3>CSV import</h3>
+<p>Upload a CSV with these columns: <code>Sku, Quantity, UnitCost, Supplier, Location, ReceivingDate, InvoiceNo, DotCode, Serials, Notes</code>.
+Rows are validated with the same rules as manual entry. You will see a preview before anything is posted.
+Rows with the same supplier, invoice and date are posted as one stock-in. Several DOT codes can be given as <code>WWYY:qty;WWYY:qty</code>.</p>
+<p><a asp-action="Template">Download template</a></p>
+<form asp-action="Preview" method="post" enctype="multipart/form-data" class="col-md-6">
+    <div class="mb-3"><input type="file" name="file" accept=".csv,text/csv" class="form-control" /></div>
+    <button class="btn btn-primary">Preview</button>
+</form>

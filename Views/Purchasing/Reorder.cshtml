@@ -1,0 +1,34 @@
+@model List<ReorderRow>
+@using TireInventoryManagement.Controllers
+@{ ViewData["Title"] = "Reorder suggestions"; int i = 0; }
+<h3>Reorder suggestions</h3>
+<p class="text-muted">Products where available stock plus open orders is at or below the reorder point. Suggested quantity is the larger of the reorder quantity and the 90-day average sales over the supplier lead time. One draft order is created per supplier.</p>
+<form asp-action="CreateFromReorder" method="post">
+    <table class="table table-sm table-striped bg-white">
+        <thead><tr><th></th><th>SKU</th><th>Product</th><th>Supplier</th><th class="text-end">Available</th><th class="text-end">On order</th><th class="text-end">Reorder point</th><th style="width:110px">Quantity</th><th class="money">Est. cost</th></tr></thead>
+        <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>
+                    @if (r.Supplier != null)
+                    {
+                        <input type="checkbox" name="items[@i].Selected" value="true" checked />
+                        <input type="hidden" name="items[@i].Selected" value="false" />
+                        <input type="hidden" name="items[@i].ProductId" value="@r.Product.Id" />
+                        <input type="hidden" name="items[@i].SupplierId" value="@r.Supplier.Id" />
+                    }
+                </td>
+                <td>@r.Product.Sku</td><td>@r.Product.Brand.Name @r.Product.Name @r.Product.SizeText</td>
+                <td>@(r.Supplier?.Name ?? "No preferred supplier")</td>
+                <td class="text-end">@r.Available</td><td class="text-end">@r.OnOrder</td><td class="text-end">@r.Product.ReorderPoint</td>
+                <td>@if (r.Supplier != null) { <input name="items[@i].Quantity" type="number" min="1" value="@r.Suggested" class="form-control form-control-sm" /> }</td>
+                <td class="money">@AppRuntime.Money(r.UnitCost * r.Suggested)</td>
+            </tr>
+            if (r.Supplier != null) { i++; }
+        }
+        @if (Model.Count == 0) { <tr><td colspan="9" class="text-center text-muted">Nothing needs reordering.</td></tr> }
+        </tbody>
+    </table>
+    @if (Model.Any(r => r.Supplier != null)) { <button class="btn btn-primary">Create draft orders</button> }
+</form>

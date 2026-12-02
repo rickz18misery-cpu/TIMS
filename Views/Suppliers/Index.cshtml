@@ -1,0 +1,20 @@
+@model List<Supplier>
+@{ ViewData["Title"] = "Suppliers"; }
+<div class="d-flex justify-content-between mb-2">
+    <h3>Suppliers</h3>
+    <div>
+        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-showInactive="@(!(bool)ViewBag.ShowInactive)">@((bool)ViewBag.ShowInactive ? "Hide inactive" : "Show inactive")</a>
+        @if (User.Has(Permission.CreatePo)) { <a class="btn btn-primary" data-modal asp-action="Create">New supplier</a> }
+    </div>
+</div>
+<table class="table table-sm table-striped bg-white">
+    <thead><tr><th>Name</th><th>Contact</th><th>Phone</th><th>Email</th><th>Lead time</th><th>Terms</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var s in Model)
+    {
+        <tr><td><a data-modal="view" asp-action="Details" asp-route-id="@s.Id">@s.Name</a></td><td>@s.ContactName</td><td>@s.Phone</td><td>@s.Email</td><td>@s.LeadTimeDays days</td><td>@s.PaymentTerms</td>
+            <td>@(s.IsActive ? "Active" : "Inactive")</td>
+            <td>@if (User.Has(Permission.CreatePo)) { <a data-modal asp-action="Edit" asp-route-id="@s.Id">Edit</a> }</td></tr>
+    }
+    </tbody>
+</table>

@@ -1,0 +1,97 @@
+@model Brand
+@{
+    ViewData["Title"] = Model.Id == 0 ? "New brand" : "Edit brand";
+    var types = (Model.ProductTypes ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+}
+
+<style>
+    .brand-icon-badge {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        background-color: #eff6ff;
+        color: #2563eb;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+    .type-pill-check {
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 0.45rem 0.85rem;
+        margin-right: 0 !important;
+    }
+    .validation-summary-valid {
+        display: none;
+    }
+    .validation-summary-errors ul {
+        margin-bottom: 0;
+        padding-left: 1.2rem;
+    }
+
+    /* Full-width layout inside modal pop-up */
+    .modal .brand-shell {
+        width: 100%;
+        padding: 0.25rem 0.5rem 0.5rem;
+    }
+    .modal .brand-card {
+        border: 0;
+        box-shadow: none !important;
+        background: transparent;
+    }
+    .modal .brand-card-body {
+        padding: 0 !important;
+    }
+    .modal .brand-back-btn {
+        display: none;
+    }
+
+    /* Standalone full-page fallback if opened outside modal */
+    body:not(.modal-open) {
+        background-color: #f4f6f9;
+    }
+    body:not(.modal-open) .brand-shell {
+        max-width: 780px;
+        margin: 1.5rem auto;
+        padding: 0 1rem;
+    }
+    body:not(.modal-open) .brand-card {
+        border: 0;
+        border-top: 4px solid #2563eb;
+        border-radius: 14px;
+    }
+    body:not(.modal-open) .brand-card-body {
+        padding: 2rem;
+    }
+</style>
+
+<div class="brand-shell">
+
+    <!-- Header -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pb-3 mb-3 border-bottom">
+        <div class="d-flex align-items-center gap-3">
+            <div class="brand-icon-badge">
+                <i class="bi bi-award-fill"></i>
+            </div>
+            <div>
+                <h4 class="fw-bold text-dark mb-0">@ViewData["Title"]</h4>
+                <p class="text-muted small mb-0">Configure brand details, default supplier, category margins, and warranty terms</p>
+            </div>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm align-self-start align-self-sm-center brand-back-btn">
+            <i class="bi bi-arrow-left me-1"></i>Back to brands
+        </a>
+    </div>
+
+    <!-- Form Container -->
+    <div class="card shadow-sm brand-card">
+        <div class="card-body brand-card-body">
+            <form asp-action="Save" method="post">
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small mb-3"></div>
+                }
+                <input type="hidden"

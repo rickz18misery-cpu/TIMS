@@ -1,0 +1,23 @@
+@model StockReceipt
+@{ ViewData["Title"] = Model.Number; var cost = User.Has(Permission.ViewCost); }
+<div class="d-flex justify-content-between mb-3">
+    <div><h3 class="mb-0">@Model.Number</h3>
+        <div class="text-muted">@Model.Supplier.Name - invoice @Model.InvoiceNo - @Model.Date.ToString("yyyy-MM-dd") - posted by @Model.User.FullName @Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+            @if (Model.PurchaseOrder != null) { <span> - order <a asp-controller="Purchasing" asp-action="Details" asp-route-id="@Model.PurchaseOrderId">@Model.PurchaseOrder.Number</a></span> }</div></div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-action="Labels" asp-route-id="@Model.Id" asp-route-mode="unit" target="_blank">Print labels (per unit)</a>
+        <a class="btn btn-outline-primary" asp-action="Labels" asp-route-id="@Model.Id" asp-route-mode="carton" target="_blank">Print labels (per carton)</a>
+        <a class="btn btn-link" asp-action="Index">Back</a>
+    </div>
+</div>
+<p>@Model.Notes</p>
+<table class="table table-sm bg-white">
+    <thead><tr><th>SKU</th><th>Product</th><th>Location</th><th class="text-end">Qty</th>@if (cost) {<th class="money">Unit cost</th>}<th>DOT</th><th>Serials</th><th>Flags / note</th></tr></thead>
+    @foreach (var l in Model.Lines)
+    {
+        <tr><td><a asp-controller="Products" asp-action="Details" asp-route-id="@l.ProductId">@l.Product.Sku</a></td><td>@l.Product.Name @l.Product.SizeText</td><td>@l.Location.Name</td>
+            <td class="text-end">@l.Quantity</td>@if (cost) {<td class="money">@AppRuntime.Money(l.UnitCost)</td>}<td>@l.DotCodes</td><td>@l.Serials</td>
+            <td>@if (!string.IsNullOrEmpty(l.Flags)) { <span class="badge bg-warning text-dark">@l.Flags</span> } @l.Note</td></tr>
+    }
+</table>
+<div class="text-muted small">This receipt is final. To correct an error, post a reversing adjustment under Stock &gt; Adjustments.</div>

@@ -1,0 +1,19 @@
+@model List<StockMovement>
+@{ ViewData["Title"] = "Movement history"; }
+<div class="d-flex justify-content-between"><h3>Movement history</h3></div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-2"><input name="sku" value="@ViewBag.Sku" class="form-control" placeholder="SKU" /></div>
+    <div class="col-md-2"><select name="locationId" asp-items="(SelectList)ViewBag.Locations" class="form-select"><option value="">All locations</option></select></div>
+    <div class="col-md-2"><select name="type" asp-items="Html.GetEnumSelectList<MovementType>()" class="form-select"><option value="">All types</option></select></div>
+    <div class="col-md-2"><input type="date" name="from" value="@(((DateTime?)ViewBag.From)?.ToString("yyyy-MM-dd"))" class="form-control" /></div>
+    <div class="col-md-2"><input type="date" name="to" value="@(((DateTime?)ViewBag.To)?.ToString("yyyy-MM-dd"))" class="form-control" /></div>
+    <div class="col-md-2"><button class="btn btn-outline-secondary">Filter</button> <button class="btn btn-outline-secondary" name="csv" value="true">CSV</button></div>
+</form>
+<table class="table table-sm table-striped bg-white">
+    <thead><tr><th>Date</th><th>SKU</th><th>Product</th><th>Location</th><th class="text-end">Qty</th><th>Type</th><th>Reference</th><th>User</th><th>Reason</th></tr></thead>
+    @foreach (var m in Model)
+    {
+        <tr><td>@m.Date.ToString("yyyy-MM-dd HH:mm")</td><td>@m.Product.Sku</td><td>@m.Product.Name</td><td>@m.Location.Name</td>
+            <td class="text-end @(m.Quantity < 0 ? "text-danger" : "")">@m.Quantity</td><td>@m.Type</td><td>@m.Reference</td><td>@m.User.UserName</td><td>@m.Reason</td></tr>
+    }
+</table>

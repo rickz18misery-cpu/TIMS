@@ -1,0 +1,6 @@
+@{ if (IsSectionDefined("Scripts")) { IgnoreSection("Scripts"); } }
+<div data-modal-content>
+    @if (TempData["ok"] != null) { <div class="alert alert-success">@TempData["ok"]</div> }
+    @if (TempData["err"] != null) { <div class="alert alert-danger">@TempData["err"]</div> }
+    @RenderBody()
+</div>

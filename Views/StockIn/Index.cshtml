@@ -1,0 +1,15 @@
+@model List<StockReceipt>
+@{ ViewData["Title"] = "Stock-in receipts"; }
+<div class="d-flex justify-content-between mb-2">
+    <h3>Stock-in receipts</h3>
+    <div><a class="btn btn-primary" asp-action="Direct">Add inventory</a> <a class="btn btn-outline-secondary" asp-action="Import">CSV import</a></div>
+</div>
+<form method="get" class="d-flex gap-2 mb-3 col-md-5"><input name="q" value="@ViewBag.Q" class="form-control" placeholder="Receipt or invoice number" /><button class="btn btn-outline-secondary">Search</button></form>
+<table class="table table-sm table-striped bg-white">
+    <thead><tr><th>Number</th><th>Date</th><th>Supplier</th><th>Invoice</th><th class="text-end">Lines</th><th class="text-end">Units</th><th>Posted by</th></tr></thead>
+    @foreach (var r in Model)
+    {
+        <tr><td><a asp-action="Details" asp-route-id="@r.Id">@r.Number</a></td><td>@r.Date.ToString("yyyy-MM-dd")</td><td>@r.Supplier.Name</td><td>@r.InvoiceNo</td>
+            <td class="text-end">@r.Lines.Count</td><td class="text-end">@r.Lines.Sum(l => l.Quantity)</td><td>@r.User.FullName</td></tr>
+    }
+</table>

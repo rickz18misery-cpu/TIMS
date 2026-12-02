@@ -1,0 +1,25 @@
+@model List<PurchaseOrder>
+@{ ViewData["Title"] = "Purchase orders"; var cost = User.Has(Permission.ViewCost); }
+<div class="d-flex justify-content-between mb-2">
+    <h3>Purchase orders</h3>
+    @if (User.Has(Permission.CreatePo))
+    {
+        <div><a class="btn btn-outline-secondary" asp-action="Reorder">Reorder suggestions</a> <a class="btn btn-primary" asp-action="Create">New order</a></div>
+    }
+</div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3"><select name="status" asp-items="Html.GetEnumSelectList<PoStatus>()" class="form-select"><option value="">All statuses</option></select></div>
+    <div class="col-md-3"><select name="supplierId" asp-items="(SelectList)ViewBag.Suppliers" class="form-select"><option value="">All suppliers</option></select></div>
+    <div class="col-md-2"><button class="btn btn-outline-secondary">Filter</button></div>
+</form>
+<table class="table table-sm table-striped bg-white">
+    <thead><tr><th>Number</th><th>Supplier</th><th>Date</th><th>Expected</th><th>Status</th><th class="text-end">Lines</th>@if (cost) {<th class="money">Total</th>}</tr></thead>
+    <tbody>
+    @foreach (var o in Model)
+    {
+        <tr><td><a asp-action="Details" asp-route-id="@o.Id">@o.Number</a></td><td>@o.Supplier.Name</td><td>@o.OrderDate.ToString("yyyy-MM-dd")</td>
+            <td>@o.ExpectedDate?.ToString("yyyy-MM-dd")</td><td>@o.Status</td><td class="text-end">@o.Lines.Count</td>
+            @if (cost) {<td class="money">@AppRuntime.Money(o.Lines.Sum(l => l.Quantity * l.UnitCost))</td>}</tr>
+    }
+    </tbody>
+</table>

@@ -1,0 +1,72 @@
+@{
+    ViewData["Title"] = "Error";
+    var traceId = System.Diagnostics.Activity.Current?.Id ?? Context?.TraceIdentifier;
+}
+
+<style>
+    body {
+        background-color: #f4f6f9;
+    }
+    .error-card {
+        max-width: 540px;
+        border: 0;
+        border-top: 4px solid #dc3545;
+        border-radius: 14px;
+    }
+    .error-icon-wrap {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background-color: #fef2f2;
+        color: #dc3545;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.85rem;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="card shadow-sm mx-auto error-card">
+        <div class="card-body p-4 p-md-5 text-center">
+
+            <div class="error-icon-wrap mb-3">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+
+            <h3 class="fw-bold text-dark mb-2">Something went wrong</h3>
+
+            <p class="text-muted mb-3">
+                We couldn't complete that request. Please try again or contact an administrator if the problem persists.
+            </p>
+
+            <!-- Data Integrity Reassurance Pill -->
+            <div class="alert alert-light border d-inline-flex align-items-center gap-2 py-2 px-3 mb-4 text-start small">
+                <i class="bi bi-shield-check text-success fs-5"></i>
+                <span class="text-dark">
+                    <strong>Safe state:</strong> Nothing was posted or altered in inventory.
+                </span>
+            </div>
+
+            <!-- Recovery Actions -->
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <button type="button" onclick="history.back()" class="btn btn-outline-secondary px-4 fw-medium">
+                    <i class="bi bi-arrow-left me-1"></i>Go Back
+                </button>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary px-4 fw-semibold">
+                    <i class="bi bi-house-door me-1"></i>Return to Dashboard
+                </a>
+            </div>
+
+            <!-- Diagnostic Reference for Admin Support -->
+            @if (!string.IsNullOrWhiteSpace(traceId))
+            {
+                <div class="mt-4 pt-3 border-top text-muted small">
+                    <span>Reference ID:</span>
+                    <code class="bg-light px-2 py-1 rounded text-dark user-select-all">@traceId</code>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>

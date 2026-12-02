@@ -1,0 +1,30 @@
+@model List<ImportRow>
+@using TireInventoryManagement.Controllers
+@{
+    ViewData["Title"] = "CSV import preview";
+    bool done = ViewBag.Done == true;
+    var rejected = Model.Count(r => r.Errors.Count > 0);
+    var warned = Model.Count(r => r.Errors.Count == 0 && r.Warnings.Count > 0 && !r.Posted);
+    var ok = Model.Count(r => r.Errors.Count == 0 && !r.Posted);
+}
+<h3>@(done ? "Import result" : "CSV import preview")</h3>
+<p>@Model.Count rows: @Model.Count(r => r.Posted) posted, @ok ready, @warned with warnings, @rejected rejected.</p>
+<form method="post">
+    <input type="hidden" name="csv" value="@ViewBag.Csv" />
+    @if (!done && ok > 0)
+    {
+        @if (warned > 0) { <div class="form-check mb-2"><input type="checkbox" name="acceptWarnings" value="true" class="form-check-input" id="aw" /><label class="form-check-label" for="aw">Also post rows with warnings</label></div> }
+        <button class="btn btn-primary" formaction="@Url.Action("Confirm")">Confirm and post accepted rows</button>
+    }
+    @if (rejected > 0) { <button class="btn btn-outline-secondary" formaction="@Url.Action("RejectReport")">Download rejection report</button> }
+    <a class="btn btn-link" asp-action="Import">Back</a>
+</form>
+<table class="table table-sm table-striped bg-white mt-3">
+    <thead><tr><th>Row</th><th>Status</th><th>SKU</th><th class="text-end">Qty</th><th>Supplier</th><th>Invoice</th><th>DOT</th><th>Details</th></tr></thead>
+    @foreach (var r in Model)
+    {
+        <tr class="@(r.Errors.Count > 0 ? "table-danger" : r.Posted ? "table-success" : r.Warnings.Count > 0 ? "table-warning" : "")">
+            <td>@r.RowNo</td><td>@r.Status</td><td>@r.Sku</td><td class="text-end">@r.Quantity</td><td>@r.SupplierName</td><td>@r.InvoiceNo</td><td>@r.Dot</td>
+            <td>@string.Join("; ", r.Errors.Concat(r.Warnings))@(r.Receipt != null ? r.Receipt : "")</td></tr>
+    }
+</table>

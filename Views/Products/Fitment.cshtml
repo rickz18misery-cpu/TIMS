@@ -1,0 +1,22 @@
+@model List<VehicleFitment>
+@{ ViewData["Title"] = "Vehicle fitment"; }
+<h3>Vehicle fitment search</h3>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3"><input name="make" value="@ViewBag.Make" class="form-control" placeholder="Make" list="makes" /></div>
+    <datalist id="makes">@foreach (var m in (List<string>)ViewBag.Makes) { <option value="@m"></option> }</datalist>
+    <div class="col-md-3"><input name="model" value="@ViewBag.Model" class="form-control" placeholder="Model" /></div>
+    <div class="col-md-2"><input name="year" value="@ViewBag.Year" type="number" class="form-control" placeholder="Year" /></div>
+    <div class="col-md-2"><button class="btn btn-primary">Search</button></div>
+</form>
+<table class="table table-sm table-striped bg-white">
+    <thead><tr><th>Vehicle</th><th>Years</th><th>Product</th><th>Size / spec</th><th class="money">Price</th></tr></thead>
+    <tbody>
+    @foreach (var f in Model)
+    {
+        <tr><td>@f.Make @f.Model</td><td>@f.YearFrom - @f.YearTo</td>
+            <td><a data-modal="view" asp-action="Details" asp-route-id="@f.ProductId">@f.Product.Sku</a> @f.Product.Brand.Name @f.Product.Name</td>
+            <td>@f.Product.SizeText</td><td class="money">@AppRuntime.Money(f.Product.RetailPrice)</td></tr>
+    }
+    @if (Model.Count == 0) { <tr><td colspan="5" class="text-muted text-center">Enter a make and model to list matching tire sizes and wheel specs.</td></tr> }
+    </tbody>
+</table>

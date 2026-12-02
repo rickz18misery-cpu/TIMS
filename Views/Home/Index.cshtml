@@ -1,0 +1,218 @@
+@using TireInventoryManagement.Controllers
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<style>
+    body {
+        background-color: #f4f6f9;
+    }
+    .dash-kpi {
+        border: 0;
+        border-left: 4px solid transparent;
+        border-radius: 12px;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .dash-kpi:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08) !important;
+    }
+    .dash-kpi-sales { border-left-color: #2563eb; }
+    .dash-kpi-products { border-left-color: #0ea5e9; }
+    .dash-kpi-quotes { border-left-color: #f59e0b; }
+    .dash-kpi-orders { border-left-color: #6366f1; }
+    .dash-kpi-adjust { border-left-color: #ef4444; }
+
+    .dash-icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+    .dash-search-card {
+        border: 0;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        color: #ffffff;
+    }
+    .dash-search-card .form-control {
+        height: 48px;
+        border: 0;
+        font-size: 0.98rem;
+    }
+    .dash-search-card .btn-search {
+        height: 48px;
+        padding: 0 1.4rem;
+        font-weight: 600;
+    }
+</style>
+
+<div class="container-fluid py-3 px-lg-4">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">
+                <i class="bi bi-grid-1x2-fill text-primary me-2"></i>Shop Dashboard
+            </h2>
+            <p class="text-muted small mb-0">Live counter activity, catalog lookup, and pending shop approvals</p>
+        </div>
+        <span class="badge bg-white text-dark border shadow-sm px-3 py-2 align-self-start align-self-sm-center">
+            <i class="bi bi-calendar3 text-primary me-1"></i>@DateTime.Today.ToString("ddd, MMM dd, yyyy")
+        </span>
+    </div>
+
+    <!-- KPI Cards Row (5 columns on xl screens) -->
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
+
+        <!-- Sales Today -->
+        <div class="col">
+            <div class="card shadow-sm h-100 dash-kpi dash-kpi-sales">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <div class="text-uppercase text-muted fw-semibold small mb-1">Sales today</div>
+                            <div class="fs-2 fw-bold text-dark lh-1">@ViewBag.TodayCount</div>
+                        </div>
+                        <span class="dash-icon-box bg-primary-subtle text-primary">
+                            <i class="bi bi-receipt-cutoff"></i>
+                        </span>
+                    </div>
+                    <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center small">
+                        <span class="text-muted">Revenue</span>
+                        <span class="fw-bold font-monospace text-primary fs-6">@AppRuntime.Money((decimal)ViewBag.TodayTotal)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Products -->
+        <div class="col">
+            <div class="card shadow-sm h-100 dash-kpi dash-kpi-products">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <div class="text-uppercase text-muted fw-semibold small mb-1">Active products</div>
+                            <div class="fs-2 fw-bold text-dark lh-1">@ViewBag.Products</div>
+                        </div>
+                        <span class="dash-icon-box bg-info-subtle text-info">
+                            <i class="bi bi-disc"></i>
+                        </span>
+                    </div>
+                    <div class="mt-3 pt-2 border-top small">
+                        <a asp-controller="Products" asp-action="Index" class="text-decoration-none fw-semibold">
+                            Browse catalog <i class="bi bi-arrow-right-short"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Open Quotes -->
+        <div class="col">
+            <div class="card shadow-sm h-100 dash-kpi dash-kpi-quotes">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <div class="text-uppercase text-muted fw-semibold small mb-1">Open quotes</div>
+                            <div class="fs-2 fw-bold text-dark lh-1">@ViewBag.OpenQuotes</div>
+                        </div>
+                        <span class="dash-icon-box bg-warning-subtle text-warning-emphasis">
+                            <i class="bi bi-file-earmark-text"></i>
+                        </span>
+                    </div>
+                    <div class="mt-3 pt-2 border-top small">
+                        <a asp-controller="Sales" asp-action="Quotes" class="text-decoration-none fw-semibold text-warning-emphasis">
+                            Manage quotes <i class="bi bi-arrow-right-short"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Open Orders -->
+        <div class="col">
+            <div class="card shadow-sm h-100 dash-kpi dash-kpi-orders">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <div class="text-uppercase text-muted fw-semibold small mb-1">Open orders</div>
+                            <div class="fs-2 fw-bold text-dark lh-1">@ViewBag.OpenOrders</div>
+                        </div>
+                        <span class="dash-icon-box bg-indigo-subtle text-primary">
+                            <i class="bi bi-truck"></i>
+                        </span>
+                    </div>
+                    <div class="mt-3 pt-2 border-top small">
+                        <a asp-controller="Purchasing" asp-action="Index" class="text-decoration-none fw-semibold">
+                            View POs <i class="bi bi-arrow-right-short"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Adjustments to Approve -->
+        <div class="col">
+            <div class="card shadow-sm h-100 dash-kpi dash-kpi-adjust">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <div class="text-uppercase text-muted fw-semibold small mb-1">Adjustments to approve</div>
+                            <div class="fs-2 fw-bold @((int)(ViewBag.PendingAdjustments ?? 0) > 0 ? "text-danger" : "text-dark") lh-1">
+                                @ViewBag.PendingAdjustments
+                            </div>
+                        </div>
+                        <span class="dash-icon-box @((int)(ViewBag.PendingAdjustments ?? 0) > 0 ? "bg-danger-subtle text-danger" : "bg-light text-muted")">
+                            <i class="bi bi-sliders"></i>
+                        </span>
+                    </div>
+                    <div class="mt-3 pt-2 border-top small">
+                        <a asp-controller="Stock" asp-action="Adjustments" class="text-decoration-none fw-semibold text-danger">
+                            Review queue <i class="bi bi-arrow-right-short"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Quick Catalog Search & Counter Shortcuts -->
+    <div class="row g-3 align-items-stretch">
+        <div class="col-lg-8">
+            <div class="card shadow-sm dash-search-card h-100">
+                <div class="card-body p-4 d-flex flex-column justify-content-center">
+                    <label for="catalogQuickSearch" class="form-label fw-semibold mb-2">
+                        <i class="bi bi-upc-scan text-info me-2"></i>Quick Tire, SKU &amp; Part Lookup
+                    </label>
+                    <form asp-controller="Products" asp-action="Index" method="get">
+                        <div class="input-group shadow-sm">
+                            <span class="input-group-text bg-white border-0 text-muted ps-3">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input id="catalogQuickSearch"
+                                   name="q"
+                                   class="form-control"
+                                   placeholder="Search SKU, barcode, tire size, part number or text..."
+                                   autofocus />
+                            <button type="submit" class="btn btn-primary btn-search">
+                                Search catalog
+                            </button>
+                        </div>
+                    </form>
+                    <div class="form-text text-secondary mt-2 mb-0">
+                        Tip: Scan a barcode or type a tire dimension (e.g., <code class="text-light">205/55R16</code>) to jump straight to matching items.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 14px;">
+                <div class="card-body p-4 d-flex flex-column justify-content-center
+                <div class="card-body p-4 d-flex flex-column justify-content-center

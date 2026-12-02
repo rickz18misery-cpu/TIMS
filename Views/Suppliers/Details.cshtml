@@ -1,0 +1,48 @@
+@model Supplier
+@{
+    ViewData["Title"] = Model.Name;
+    var prices = (List<SupplierPrice>)ViewBag.Prices;
+    var orders = (List<PurchaseOrder>)ViewBag.Orders;
+    var canEdit = User.Has(Permission.CreatePo);
+}
+<h3>@Model.Name @(Model.IsActive ? "" : "(inactive)")</h3>
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card"><table class="table table-sm mb-0">
+            <tr><th>Contact</th><td>@Model.ContactName</td></tr><tr><th>Phone</th><td>@Model.Phone</td></tr><tr><th>Email</th><td>@Model.Email</td></tr>
+            <tr><th>Address</th><td>@Model.Address</td></tr><tr><th>Lead time</th><td>@Model.LeadTimeDays days</td></tr><tr><th>Terms</th><td>@Model.PaymentTerms</td></tr>
+            <tr><th>Notes</th><td>@Model.Notes</td></tr>
+        </table></div>
+        <div class="mt-2">@if (canEdit) { <a class="btn btn-outline-primary" data-modal asp-action="Edit" asp-route-id="@Model.Id">Edit</a> } <a class="btn btn-link" asp-action="Index">Back</a></div>
+    </div>
+    <div class="col-lg-8">
+        @if (User.Has(Permission.ViewCost))
+        {
+            <div class="card mb-3"><div class="card-header">Price list</div>
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>SKU</th><th>Supplier part no.</th><th class="money">Cost</th><th>Valid from</th><th></th></tr></thead>
+                    @foreach (var p in prices)
+                    {
+                        <tr><td>@p.Product.Sku</td><td>@p.SupplierPartNo</td><td class="money">@AppRuntime.Money(p.Cost)</td><td>@p.ValidFrom.ToString("yyyy-MM-dd")</td>
+                            <td>@if (canEdit) {<form asp-action="RemovePrice" asp-route-id="@Model.Id" method="post"><input type="hidden" name="priceId" value="@p.Id" /><button class="btn btn-sm btn-link text-danger">Remove</button></form>}</td></tr>
+                    }
+                </table>
+                @if (canEdit)
+                {
+                    <form asp-action="AddPrice" asp-route-id="@Model.Id" method="post" class="card-body d-flex gap-2">
+                        <input name="sku" class="form-control" placeholder="SKU or barcode" />
+                        <input name="supplierPartNo" class="form-control" placeholder="Supplier part no." />
+                        <input name="cost" type="number" step="0.01" min="0" class="form-control" placeholder="Cost" />
+                        <input name="validFrom" type="date" class="form-control" />
+                        <button class="btn btn-outline-primary">Add</button>
+                    </form>
+                }
+            </div>
+        }
+        <div class="card"><div class="card-header">Recent orders</div>
+            <table class="table table-sm mb-0">
+                @foreach (var o in orders) { <tr><td><a asp-controller="Purchasing" asp-action="Details" asp-route-id="@o.Id">@o.Number</a></td><td>@o.OrderDate.ToString("yyyy-MM-dd")</td><td>@o.Status</td></tr> }
+            </table>
+        </div>
+    </div>
+</div>

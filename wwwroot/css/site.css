@@ -1,0 +1,14 @@
+body { background: #f5f6f8; }
+.table-sm td, .table-sm th { vertical-align: middle; }
+.money { text-align: right; white-space: nowrap; }
+.search-results { position: absolute; z-index: 1000; background: #fff; border: 1px solid #ccc; max-height: 300px; overflow: auto; min-width: 400px; }
+.search-results div { padding: 4px 8px; cursor: pointer; }
+.search-results div:hover { background: #e9ecef; }
+.receipt { max-width: 720px; margin: 0 auto; background: #fff; padding: 24px; border: 1px solid #ddd; }
+.receipt .duplicate { font-weight: bold; border: 2px solid #000; display: inline-block; padding: 2px 10px; }
+.label-sheet { display: flex; flex-wrap: wrap; gap: 8px; }
+.label { border: 1px dashed #666; width: 260px; padding: 6px; background: #fff; text-align: center; font-size: 12px; page-break-inside: avoid; }
+@media print {
+    body { background: #fff; }
+    .receipt { border: 0; }
+}

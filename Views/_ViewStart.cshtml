@@ -1,0 +1,3 @@
+@{
+    Layout = Context.Request.Headers["X-Requested-With"] == "XMLHttpRequest" ? "_Modal" : "_Layout";
+}

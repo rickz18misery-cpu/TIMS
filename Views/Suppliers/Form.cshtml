@@ -1,0 +1,19 @@
+@model Supplier
+@{ ViewData["Title"] = Model.Id == 0 ? "New supplier" : "Edit supplier"; }
+<h3>@ViewData["Title"]</h3>
+<form asp-action="Save" method="post" class="col-lg-8">
+    <div asp-validation-summary="All" class="alert alert-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Name *</label><input asp-for="Name" class="form-control" /></div>
+        <div class="col-md-6"><label class="form-label">Contact</label><input asp-for="ContactName" class="form-control" /></div>
+        <div class="col-md-4"><label class="form-label">Phone</label><input asp-for="Phone" class="form-control" /></div>
+        <div class="col-md-4"><label class="form-label">Email</label><input asp-for="Email" class="form-control" /></div>
+        <div class="col-md-2"><label class="form-label">Lead time (days)</label><input asp-for="LeadTimeDays" type="number" class="form-control" /></div>
+        <div class="col-md-2"><label class="form-label">Payment terms</label><input asp-for="PaymentTerms" class="form-control" /></div>
+        <div class="col-12"><label class="form-label">Address</label><input asp-for="Address" class="form-control" /></div>
+        <div class="col-12"><label class="form-label">Notes</label><textarea asp-for="Notes" class="form-control" rows="2"></textarea></div>
+        <div class="col-12"><div class="form-check"><input asp-for="IsActive" class="form-check-input" /><label class="form-check-label">Active</label></div></div>
+    </div>
+    <div class="mt-3"><button class="btn btn-primary">Save</button> <a class="btn btn-link" asp-action="Index">Cancel</a></div>
+</form>

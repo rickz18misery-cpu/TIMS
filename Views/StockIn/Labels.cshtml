@@ -1,0 +1,18 @@
+@model List<LabelModel>
+@using TireInventoryManagement.Controllers
+@{ ViewData["Title"] = "Labels"; var r = (StockReceipt)ViewBag.Receipt; }
+<div class="d-print-none mb-3"><button class="btn btn-primary" onclick="window.print()">Print</button> <a class="btn btn-link" asp-action="Details" asp-route-id="@r.Id">Back to @r.Number</a></div>
+<div class="label-sheet">
+@foreach (var l in Model)
+{
+    <div class="label">
+        <div><b>@l.Title</b></div>
+        <div>@l.Sku @(l.Quantity > 1 ? " - qty " + l.Quantity : "")</div>
+        @if (!string.IsNullOrEmpty(l.Dot)) { <div>DOT @l.Dot</div> }
+        @if (!string.IsNullOrEmpty(l.Serial)) { <div>S/N @l.Serial</div> }
+        <div>@Html.Raw(Code39.Svg(l.Barcode, 40))</div>
+        <div>@l.Barcode</div>
+        <div><b>@AppRuntime.Money(l.Price)</b></div>
+    </div>
+}
+</div>

@@ -1,0 +1,26 @@
+@model List<StockAdjustment>
+@{ ViewData["Title"] = "Stock adjustments"; var cost = User.Has(Permission.ViewCost); }
+<div class="d-flex justify-content-between mb-2">
+    <h3>Stock adjustments</h3>
+    @if (User.Has(Permission.PostAdjustment)) { <a class="btn btn-primary" asp-action="NewAdjustment">New adjustment</a> }
+</div>
+<form method="get" class="d-flex gap-2 mb-3 col-md-4">
+    <select name="status" asp-items="Html.GetEnumSelectList<AdjustmentStatus>()" class="form-select"><option value="">All statuses</option></select>
+    <button class="btn btn-outline-secondary">Filter</button>
+</form>
+<table class="table table-sm table-striped bg-white">
+    <thead><tr><th>Date</th><th>SKU</th><th>Location</th><th class="text-end">Change</th><th>Reason</th><th>Note</th>@if (cost) {<th class="money">Value</th>}<th>By</th><th>Status</th><th></th></tr></thead>
+    @foreach (var a in Model)
+    {
+        <tr><td>@a.Date.ToString("yyyy-MM-dd HH:mm")</td><td>@a.Product.Sku</td><td>@a.Location.Name</td><td class="text-end">@a.QuantityChange</td><td>@a.ReasonCode</td><td>@a.Note</td>
+            @if (cost) {<td class="money">@AppRuntime.Money(a.Value)</td>}<td>@a.RequestedBy.FullName</td><td>@a.Status</td>
+            <td class="text-nowrap">
+                @if (a.Status == AdjustmentStatus.Pending && User.IsManager())
+                {
+                    <form asp-action="Decide" method="post" class="d-inline"><input type="hidden" name="id" value="@a.Id" />
+                        <button class="btn btn-sm btn-success" name="approve" value="true">Approve</button>
+                        <button class="btn btn-sm btn-outline-danger" name="approve" value="false">Reject</button></form>
+                }
+            </td></tr>
+    }
+</table>

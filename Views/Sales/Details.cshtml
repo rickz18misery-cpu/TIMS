@@ -1,0 +1,84 @@
+@model Sale
+@{
+    var shop = (AppSetting)ViewBag.Shop;
+    bool copy = ViewBag.Copy;
+    bool isQuote = Model.Status == SaleStatus.Quote || Model.Status == SaleStatus.QuoteExpired || Model.Status == SaleStatus.QuoteCancelled || Model.Status == SaleStatus.QuoteConverted;
+    var number = isQuote ? Model.QuoteNo : Model.ReceiptNo;
+    ViewData["Title"] = (isQuote ? "Quote " : "Receipt ") + number;
+}
+<div class="d-print-none mb-3">
+    <button class="btn btn-primary" onclick="window.print()">Print</button>
+    @if (!isQuote && !copy)
+    {
+        <form asp-action="Reprint" asp-route-id="@Model.Id" method="post" class="d-inline"><button class="btn btn-outline-secondary">Reprint as duplicate copy</button></form>
+    }
+    @if (copy) { <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Back to original</a> }
+    @if (Model.Status == SaleStatus.Quote)
+    {
+        @if (User.Has(Permission.CreateSale))
+        {
+            <a class="btn btn-success" asp-action="New" asp-route-quoteId="@Model.Id">Convert to sale</a>
+            <form asp-action="CancelQuote" asp-route-id="@Model.Id" method="post" class="d-inline" onsubmit="return confirm('Cancel this quote and release the stock?')"><button class="btn btn-outline-danger">Cancel quote</button></form>
+        }
+    }
+    <a class="btn btn-link" asp-action="@(isQuote ? "Quotes" : "Index")">Back to list</a>
+</div>
+
+@if (Model.Status == SaleStatus.Completed && User.Has(Permission.VoidReceipt) && !copy)
+{
+    <form asp-action="Void" asp-route-id="@Model.Id" method="post" class="d-print-none card card-body mb-3" onsubmit="return confirm('Void this sale? Stock will be restored and a credit note issued.')">
+        <div class="row g-2">
+            <div class="col-md-8"><input name="reason" class="form-control" placeholder="Reason for voiding" required maxlength="200" /></div>
+            <div class="col-md-4"><button class="btn btn-outline-danger">Void sale</button></div>
+        </div>
+    </form>
+}
+
+<div class="receipt">
+    <div class="text-center">
+        <h4 class="mb-0">@shop.ShopName</h4>
+        <div>@shop.ShopAddress</div>
+        @if (!string.IsNullOrWhiteSpace(shop.TaxNumber)) { <div>Tax no. @shop.TaxNumber</div> }
+        @if (copy) { <div class="mt-2"><span class="duplicate">DUPLICATE COPY</span></div> }
+        @if (Model.Status == SaleStatus.Voided) { <div class="mt-2"><span class="duplicate">VOIDED - credit note @Model.CreditNoteNo</span></div> }
+        @if (Model.Status == SaleStatus.QuoteExpired) { <div class="mt-2"><span class="duplicate">QUOTE EXPIRED</span></div> }
+        @if (Model.Status == SaleStatus.QuoteCancelled) { <div class="mt-2"><span class="duplicate">QUOTE CANCELLED</span></div> }
+    </div>
+    <hr />
+    <div class="row">
+        <div class="col-6"><b>@(isQuote ? "Quote" : "Receipt") @number</b><br />@Model.Date.ToString("yyyy-MM-dd HH:mm")<br />@Model.Location?.Name</div>
+        <div class="col-6 text-end">Buyer: @Model.BuyerName<br />@Model.BuyerPhone<br />Served by: @Model.User?.FullName</div>
+    </div>
+    @if (isQuote && Model.ExpiryDate.HasValue) { <div class="mt-1">Stock reserved until @Model.ExpiryDate.Value.ToString("yyyy-MM-dd"). Prices may change after that date.</div> }
+    <table class="table table-sm mt-3">
+        <thead><tr><th>Item</th><th class="text-end">Qty</th><th class="text-end">Price</th><th class="text-end">Disc</th><th class="text-end">Total</th></tr></thead>
+        <tbody>
+        @foreach (var l in Model.Lines)
+        {
+            <tr>
+                <td>
+                    @l.Description <span class="text-muted">(@l.Product?.Sku)</span>
+                    @if (shop.ShowDotOnReceipt && !string.IsNullOrWhiteSpace(l.DotCodes)) { <div class="small">DOT @l.DotCodes</div> }
+                    @if (!string.IsNullOrWhiteSpace(l.Serials) && !isQuote) { <div class="small">Serial @l.Serials</div> }
+                </td>
+                <td class="text-end">@l.StockUnits</td>
+                <td class="text-end money">@AppRuntime.Money(l.UnitPrice)</td>
+                <td class="text-end">@(l.DiscountPct > 0 ? l.DiscountPct.ToString("0.##") + "%" : "")</td>
+                <td class="text-end money">@AppRuntime.Money(l.LineTotal)</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <table class="table table-sm w-50 ms-auto">
+        <tr><td>Subtotal</td><td class="money text-end">@AppRuntime.Money(Model.Subtotal)</td></tr>
+        <tr><td>Discount</td><td class="money text-end">-@AppRuntime.Money(Model.Discount)</td></tr>
+        <tr><td>Tax (@Model.TaxRatePct%)</td><td class="money text-end">@AppRuntime.Money(Model.Tax)</td></tr>
+        <tr class="fw-bold"><td>Total</td><td class="money text-end">@AppRuntime.Money(Model.Total)</td></tr>
+        @if (!isQuote)
+        {
+            foreach (var p in Model.Payments) { <tr><td>@p.Method @p.Reference</td><td class="money text-end">@AppRuntime.Money(p.Amount)</td></tr> }
+            <tr><td>Change</td><td class="money text-end">@AppRuntime.Money(Model.Change)</td></tr>
+        }
+    </table>
+    @if (!string.IsNullOrWhiteSpace(shop.WarrantyText)) { <div class="small border-top pt-2">@shop.WarrantyText</div> }
+</div>
