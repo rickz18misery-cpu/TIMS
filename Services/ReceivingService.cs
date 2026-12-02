@@ -96,7 +96,7 @@ namespace TireInventoryManagement.Services
             if (input.PurchaseOrderId.HasValue)
             {
                 po = await _db.PurchaseOrders.Include(x => x.Lines).FirstOrDefaultAsync(x => x.Id == input.PurchaseOrderId);
-                if (po == null || (po.Status != PoStatus.Sent && po.Status != PoStatus.PartlyReceived))
+                if (po == null || (po.Status != PoStatus.Sent && po.Status != PoStatus.PartiallyReceived))
                     r.Errors.Add("The purchase order cannot be received in its current status.");
             }
 
@@ -259,7 +259,7 @@ namespace TireInventoryManagement.Services
                     }
 
                     if (po != null)
-                        po.Status = po.Lines.All(x => x.Outstanding == 0) ? PoStatus.Closed : PoStatus.PartlyReceived;
+                        po.Status = po.Lines.All(x => x.Outstanding == 0) ? PoStatus.Closed : PoStatus.PartiallyReceived;
 
                     _audit.Log("StockReceipt", receipt.Number, "Posted", null, null, "Invoice " + receipt.InvoiceNo);
                     await _db.SaveChangesAsync();

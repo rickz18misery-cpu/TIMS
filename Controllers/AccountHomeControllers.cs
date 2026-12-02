@@ -95,7 +95,7 @@ namespace TireInventoryManagement.Controllers
             ViewBag.Products = await _db.Products.CountAsync(p => p.IsActive);
             ViewBag.PendingAdjustments = await _db.Adjustments.CountAsync(a => a.Status == AdjustmentStatus.Pending);
             ViewBag.OpenQuotes = await _db.Sales.CountAsync(s => s.Status == SaleStatus.Quote);
-            ViewBag.OpenOrders = await _db.PurchaseOrders.CountAsync(o => o.Status == PoStatus.Sent || o.Status == PoStatus.PartlyReceived);
+            ViewBag.OpenOrders = await _db.PurchaseOrders.CountAsync(o => o.Status == PoStatus.Sent || o.Status == PoStatus.PartiallyReceived);
             return View();
         }
 

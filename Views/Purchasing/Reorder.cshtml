@@ -1,34 +1,167 @@
 @model List<ReorderRow>
 @using TireInventoryManagement.Controllers
-@{ ViewData["Title"] = "Reorder suggestions"; int i = 0; }
-<h3>Reorder suggestions</h3>
-<p class="text-muted">Products where available stock plus open orders is at or below the reorder point. Suggested quantity is the larger of the reorder quantity and the 90-day average sales over the supplier lead time. One draft order is created per supplier.</p>
-<form asp-action="CreateFromReorder" method="post">
-    <table class="table table-sm table-striped bg-white">
-        <thead><tr><th></th><th>SKU</th><th>Product</th><th>Supplier</th><th class="text-end">Available</th><th class="text-end">On order</th><th class="text-end">Reorder point</th><th style="width:110px">Quantity</th><th class="money">Est. cost</th></tr></thead>
-        <tbody>
-        @foreach (var r in Model)
-        {
-            <tr>
-                <td>
-                    @if (r.Supplier != null)
-                    {
-                        <input type="checkbox" name="items[@i].Selected" value="true" checked />
-                        <input type="hidden" name="items[@i].Selected" value="false" />
-                        <input type="hidden" name="items[@i].ProductId" value="@r.Product.Id" />
-                        <input type="hidden" name="items[@i].SupplierId" value="@r.Supplier.Id" />
-                    }
-                </td>
-                <td>@r.Product.Sku</td><td>@r.Product.Brand.Name @r.Product.Name @r.Product.SizeText</td>
-                <td>@(r.Supplier?.Name ?? "No preferred supplier")</td>
-                <td class="text-end">@r.Available</td><td class="text-end">@r.OnOrder</td><td class="text-end">@r.Product.ReorderPoint</td>
-                <td>@if (r.Supplier != null) { <input name="items[@i].Quantity" type="number" min="1" value="@r.Suggested" class="form-control form-control-sm" /> }</td>
-                <td class="money">@AppRuntime.Money(r.UnitCost * r.Suggested)</td>
-            </tr>
-            if (r.Supplier != null) { i++; }
-        }
-        @if (Model.Count == 0) { <tr><td colspan="9" class="text-center text-muted">Nothing needs reordering.</td></tr> }
-        </tbody>
-    </table>
-    @if (Model.Any(r => r.Supplier != null)) { <button class="btn btn-primary">Create draft orders</button> }
-</form>
+@{
+    ViewData["Title"] = "Reorder suggestions";
+    int i = 0;
+    var actionableCount = Model.Count(r => r.Supplier != null);
+    var totalEstCost = Model.Sum(r => r.UnitCost * r.Suggested);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Purchasing.css" asp-append-version="true" />
+}
+
+<div class="container-fluid py-3 px-lg-4">
+
+    <!-- Page Header & Actions -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+        <div>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <h2 class="fw-bold text-dark mb-0">
+                    <i class="bi bi-lightbulb text-primary me-2"></i>Reorder suggestions
+                </h2>
+                <span class="badge bg-white text-dark border shadow-sm px-3 py-2 font-monospace">
+                    @Model.Count row(s) &bull; @actionableCount actionable
+                </span>
+                @if (Model.Count > 0)
+                {
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 font-monospace money">
+                        Est. @AppRuntime.Money(totalEstCost)
+                    </span>
+                }
+            </div>
+            <p class="text-muted small mb-0">Review low-stock items and generate draft purchase orders grouped by supplier</p>
+        </div>
+
+        <a class="btn btn-outline-secondary btn-sm px-3 py-2 fw-medium bg-white align-self-start align-self-sm-center" asp-action="Index">
+            <i class="bi bi-arrow-left me-1"></i>Back to orders
+        </a>
+    </div>
+
+    <!-- Reorder Logic Note Card -->
+    <div class="card shadow-sm ro-rule-card mb-4">
+        <div class="card-body py-3 px-4 small text-muted">
+            <i class="bi bi-info-circle-fill text-primary me-1"></i>
+            Products where available stock plus open orders is at or below the reorder point. Suggested quantity is the larger of the reorder quantity and the 90-day average sales over the supplier lead time. One draft order is created per supplier.
+        </div>
+    </div>
+
+    <!-- Suggestions Form & Ledger Card -->
+    <form asp-action="CreateFromReorder" method="post">
+        <div class="card shadow-sm ro-card mb-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle ro-table mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4" style="width: 44px;"></th>
+                            <th>SKU</th>
+                            <th>Product</th>
+                            <th>Supplier</th>
+                            <th class="text-end">Available</th>
+                            <th class="text-end">On order</th>
+                            <th class="text-end">Reorder point</th>
+                            <th style="width: 120px;">Quantity</th>
+                            <th class="pe-4 text-end money">Est. cost</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="9" class="text-center text-muted py-5">
+                                    <i class="bi bi-check2-circle fs-2 d-block mb-2 text-success"></i>
+                                    Nothing needs reordering.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var r in Model)
+                            {
+                                var hasSupplier = r.Supplier != null;
+                                var lineCost = r.UnitCost * r.Suggested;
+                                var isLow = r.Available <= 0;
+
+                                <tr class="@(hasSupplier ? "" : "table-light")">
+                                    <td class="ps-4 text-nowrap">
+                                        @if (hasSupplier)
+                                        {
+                                            <input type="checkbox"
+                                                   class="form-check-input"
+                                                   name="items[@i].Selected"
+                                                   value="true"
+                                                   checked />
+                                            <input type="hidden" name="items[@i].Selected" value="false" />
+                                            <input type="hidden" name="items[@i].ProductId" value="@r.Product.Id" />
+                                            <input type="hidden" name="items[@i].SupplierId" value="@r.Supplier.Id" />
+                                        }
+                                    </td>
+                                    <td class="text-nowrap">
+                                        <span class="ro-sku-pill">@r.Product?.Sku</span>
+                                    </td>
+                                    <td>
+                                        <span class="fw-semibold text-dark">@r.Product?.Brand?.Name @r.Product?.Name</span>
+                                        @if (!string.IsNullOrWhiteSpace(r.Product?.SizeText))
+                                        {
+                                            <span class="font-monospace small text-muted ms-1">@r.Product.SizeText</span>
+                                        }
+                                    </td>
+                                    <td class="text-nowrap">
+                                        @if (hasSupplier)
+                                        {
+                                            <span class="fw-medium text-dark">@r.Supplier.Name</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">No preferred supplier</span>
+                                        }
+                                    </td>
+                                    <td class="text-end font-monospace text-nowrap @(isLow ? "text-danger fw-bold" : "text-dark")">
+                                        @r.Available
+                                    </td>
+                                    <td class="text-end font-monospace text-nowrap text-muted">
+                                        @r.OnOrder
+                                    </td>
+                                    <td class="text-end font-monospace text-nowrap text-muted">
+                                        @r.Product?.ReorderPoint
+                                    </td>
+                                    <td class="text-nowrap">
+                                        @if (hasSupplier)
+                                        {
+                                            <input name="items[@i].Quantity"
+                                                   type="number"
+                                                   min="1"
+                                                   value="@r.Suggested"
+                                                   class="form-control form-control-sm font-monospace text-end" />
+                                        }
+                                    </td>
+                                    <td class="pe-4 text-end font-monospace fw-bold text-dark text-nowrap money">
+                                        @AppRuntime.Money(lineCost)
+                                    </td>
+                                </tr>
+
+                                if (hasSupplier)
+                                {
+                                    i++;
+                                }
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (Model.Any(r => r.Supplier != null))
+            {
+                <div class="card-footer bg-white py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span class="small text-muted">
+                        Checked rows will be grouped into draft purchase orders by preferred supplier.
+                    </span>
+                    <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold shadow-sm">
+                        <i class="bi bi-cart-plus me-1"></i>Create draft orders
+                    </button>
+                </div>
+            }
+        </div>
+    </form>
+
+</div>

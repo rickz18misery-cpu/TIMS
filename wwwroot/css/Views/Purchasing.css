@@ -1,0 +1,159 @@
+/* ---- Details ---- */
+body {
+    background-color: #f4f6f9;
+}
+
+.qts-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.qts-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.qts-num-link {
+    font-family: var(--bs-font-monospace);
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 0.18rem 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.qts-num-link:hover {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+/* ---- Form ---- */
+.po-top-card {
+    border: 0;
+    border-top: 4px solid #2563eb;
+    border-radius: 14px;
+}
+
+.po-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.po-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background-color: #eff6ff;
+    color: #2563eb;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.po-num-pill {
+    font-family: var(--bs-font-monospace);
+    background-color: #0f172a;
+    color: #ffffff;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.po-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.validation-summary-valid {
+    display: none;
+}
+
+.validation-summary-errors ul {
+    margin-bottom: 0;
+    padding-left: 1.2rem;
+}
+
+/* ---- Index ---- */
+.pos-list-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.pos-list-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.pos-num-link {
+    font-family: var(--bs-font-monospace);
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 0.18rem 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.pos-num-link:hover {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+/* ---- Reorder ---- */
+.ro-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.ro-rule-card {
+    border: 0;
+    border-left: 4px solid #2563eb;
+    border-radius: 12px;
+}
+
+.ro-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.ro-sku-pill {
+    font-family: var(--bs-font-monospace);
+    background-color: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 0.14rem 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    display: inline-block;
+}

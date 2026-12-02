@@ -1,18 +1,79 @@
 @model List<LabelModel>
 @using TireInventoryManagement.Controllers
-@{ ViewData["Title"] = "Labels"; var r = (StockReceipt)ViewBag.Receipt; }
-<div class="d-print-none mb-3"><button class="btn btn-primary" onclick="window.print()">Print</button> <a class="btn btn-link" asp-action="Details" asp-route-id="@r.Id">Back to @r.Number</a></div>
-<div class="label-sheet">
-@foreach (var l in Model)
-{
-    <div class="label">
-        <div><b>@l.Title</b></div>
-        <div>@l.Sku @(l.Quantity > 1 ? " - qty " + l.Quantity : "")</div>
-        @if (!string.IsNullOrEmpty(l.Dot)) { <div>DOT @l.Dot</div> }
-        @if (!string.IsNullOrEmpty(l.Serial)) { <div>S/N @l.Serial</div> }
-        <div>@Html.Raw(Code39.Svg(l.Barcode, 40))</div>
-        <div>@l.Barcode</div>
-        <div><b>@AppRuntime.Money(l.Price)</b></div>
-    </div>
+@{
+    ViewData["Title"] = "Labels";
+    var r = (StockReceipt)ViewBag.Receipt;
 }
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/StockIn.css" asp-append-version="true" />
+}
+
+<div class="container-fluid py-3 px-lg-4 lbl-sheet-container">
+
+    <!-- Screen-Only Print Toolbar -->
+    <div class="d-print-none mb-4">
+        <div class="card shadow-sm lbl-toolbar-card">
+            <div class="card-body py-3 px-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <h3 class="fw-bold text-dark mb-0">
+                            <i class="bi bi-upc-scan text-primary me-2"></i>Labels
+                        </h3>
+                        <span class="lbl-num-pill">@r.Number</span>
+                        <span class="badge bg-white text-dark border shadow-sm font-monospace">
+                            @Model.Count label(s)
+                        </span>
+                    </div>
+                    <p class="text-muted small mb-0">Preview unit or carton barcode tags before printing</p>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <button type="button" class="btn btn-primary btn-sm px-4 py-2 fw-semibold shadow-sm" onclick="window.print()">
+                        <i class="bi bi-printer me-1"></i>Print
+                    </button>
+                    <a class="btn btn-outline-secondary btn-sm px-3 py-2 fw-medium" asp-action="Details" asp-route-id="@r.Id">
+                        <i class="bi bi-arrow-left me-1"></i>Back to @r.Number
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Printable Label Sheet -->
+    <div class="card shadow-sm lbl-preview-card">
+        <div class="card-body p-4 lbl-preview-body">
+            @if (Model.Count == 0)
+            {
+                <div class="text-center text-muted py-5 d-print-none">
+                    <i class="bi bi-tag fs-2 d-block mb-2"></i>
+                    No labels generated for this receipt.
+                </div>
+            }
+            else
+            {
+                <div class="label-sheet">
+                    @foreach (var l in Model)
+                    {
+                        <div class="label">
+                            <div class="lbl-title">@l.Title</div>
+                            <div class="lbl-meta">@l.Sku @(l.Quantity > 1 ? " - qty " + l.Quantity : "")</div>
+                            @if (!string.IsNullOrEmpty(l.Dot))
+                            {
+                                <div class="lbl-meta">DOT @l.Dot</div>
+                            }
+                            @if (!string.IsNullOrEmpty(l.Serial))
+                            {
+                                <div class="lbl-meta">S/N @l.Serial</div>
+                            }
+                            <div class="lbl-barcode-box">@Html.Raw(Code39.Svg(l.Barcode, 40))</div>
+                            <div class="lbl-barcode-text">@l.Barcode</div>
+                            <div class="lbl-price">@AppRuntime.Money(l.Price)</div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
 </div>

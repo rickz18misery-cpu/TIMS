@@ -4,95 +4,350 @@
     ViewData["Title"] = isNew ? "New " + Model.Type.ToString().ToLower() : "Edit " + Model.Sku;
     var t = Model.Type;
     var showCost = User.Has(Permission.ViewCost);
+    var currency = AppRuntime.Money(0m).FirstOrDefault(c => !char.IsDigit(c) && c != '.' && c != ',').ToString();
+    if (string.IsNullOrWhiteSpace(currency)) { currency = "$"; }
+    var inModal = Context.Request.Headers["X-Requested-With"] == "XMLHttpRequest";
 }
-<h3>@ViewData["Title"]</h3>
-<form method="post" class="col-lg-9">
-    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
-    <input type="hidden" asp-for="Type" />
-    @if (!isNew) { <input type="hidden" name="id" value="@Model.Id" /> }
-    <div class="row g-3">
-        @if (isNew)
-        {
-            <div class="col-md-3"><label class="form-label">Type</label>
-                <select class="form-select" onchange="location='?type='+this.value">
-                    @foreach (var x in Enum.GetValues<ProductType>()) { <option value="@x" selected="@(x == t)">@x</option> }
-                </select></div>
-        }
-        <div class="col-md-3"><label class="form-label">SKU @(isNew ? "(blank = generated)" : "")</label>
-            <input asp-for="Sku" class="form-control" readonly="@(!isNew)" maxlength="30" /></div>
-        <div class="col-md-3"><label class="form-label">Brand *</label>
-            <select asp-for="BrandId" asp-items="(SelectList)ViewBag.Brands" class="form-select" id="brand"></select></div>
-        <div class="col-md-6"><label class="form-label">Model / name *</label><input asp-for="Name" class="form-control" maxlength="100" /></div>
 
-        @if (t == ProductType.Tire)
-        {
-            <div class="col-md-2"><label class="form-label">Width * (125-355)</label><input asp-for="TireWidth" type="number" class="form-control" /></div>
-            <div class="col-md-2"><label class="form-label">Aspect * (25-80)</label><input asp-for="TireAspect" type="number" class="form-control" /></div>
-            <div class="col-md-2"><label class="form-label">Rim * (10-26)</label><input asp-for="TireRim" type="number" class="form-control" /></div>
-            <div class="col-md-2"><label class="form-label">Load index</label>
-                <select asp-for="LoadIndex" class="form-select"><option value="">-</option>@foreach (var i in Enumerable.Range(60, 71)) { <option>@i</option> }</select></div>
-            <div class="col-md-2"><label class="form-label">Speed rating</label>
-                <select asp-for="SpeedRating" class="form-select"><option value="">-</option>@foreach (var s in TireInventoryManagement.Controllers.ProductsController.SpeedRatings) { <option>@s</option> }</select></div>
-            <div class="col-md-2"><label class="form-label">Season</label>
-                <select asp-for="Season" asp-items="Html.GetEnumSelectList<Season>()" class="form-select"><option value="">-</option></select></div>
-        }
-        @if (t == ProductType.Wheel)
-        {
-            <div class="col-md-2"><label class="form-label">Diameter *</label><input asp-for="WheelDiameter" type="number" step="any" class="form-control" /></div>
-            <div class="col-md-2"><label class="form-label">Width *</label><input asp-for="WheelWidth" type="number" step="any" class="form-control" /></div>
-            <div class="col-md-2"><label class="form-label">PCD * (5x112)</label><input asp-for="Pcd" class="form-control" /></div>
-            <div class="col-md-2"><label class="form-label">Offset *</label><input asp-for="WheelOffset" type="number" class="form-control" /></div>
-            <div class="col-md-2"><label class="form-label">Center bore</label><input asp-for="CenterBore" type="number" step="any" class="form-control" /></div>
-        }
-        @if (t == ProductType.Part)
-        {
-            <div class="col-md-3"><label class="form-label">Category *</label>
-                <select asp-for="Category" class="form-select"><option value="">-</option>@foreach (var c in TireInventoryManagement.Controllers.ProductsController.Categories) { <option>@c</option> }</select></div>
-            <div class="col-md-3"><label class="form-label">Part number *</label><input asp-for="PartNumber" class="form-control" /></div>
-        }
-
-        <div class="col-md-2"><label class="form-label">Unit of measure *</label>
-            <select asp-for="Uom" class="form-select">@foreach (var u in TireInventoryManagement.Controllers.ProductsController.Uoms) { <option>@u</option> }</select></div>
-        @if (showCost)
-        {
-            <div class="col-md-2"><label class="form-label">Cost</label><input asp-for="Cost" type="number" step="0.01" min="0" class="form-control" /></div>
-        }
-        <div class="col-md-2"><label class="form-label">Retail price *</label><input asp-for="RetailPrice" type="number" step="0.01" min="0" class="form-control" /></div>
-        <div class="col-md-2"><label class="form-label">Margin % (brand default)</label><input asp-for="MarginPct" type="number" step="0.1" min="0" max="99" class="form-control" id="margin" /></div>
-        <div class="col-md-3"><label class="form-label">Preferred supplier</label>
-            <select asp-for="PreferredSupplierId" asp-items="(SelectList)ViewBag.Suppliers" class="form-select" id="supplier"><option value="">-</option></select></div>
-        @if (Model.IsStocked)
-        {
-            <div class="col-md-2"><label class="form-label">Reorder point</label><input asp-for="ReorderPoint" type="number" min="0" class="form-control" /></div>
-            <div class="col-md-2"><label class="form-label">Reorder quantity</label><input asp-for="ReorderQuantity" type="number" min="0" class="form-control" /></div>
-        }
-        <div class="col-md-2"><label class="form-label">Warranty months</label><input asp-for="WarrantyMonths" type="number" min="0" class="form-control" placeholder="from brand" /></div>
-        @if (Model.IsStocked)
-        {
-            <div class="col-md-2 pt-4"><div class="form-check"><input asp-for="IsSerialized" class="form-check-input" /><label class="form-check-label">Serialized</label></div></div>
-        }
-        <div class="col-md-2 pt-4"><div class="form-check"><input asp-for="IsActive" class="form-check-input" /><label class="form-check-label">Active</label></div></div>
-    </div>
-    <div class="mt-3">
-        <button class="btn btn-primary">Save</button>
-        <a class="btn btn-link" asp-action="Index">Cancel</a>
-    </div>
-</form>
-@section Scripts {
-    @if (isNew)
-    {
-        <script>
-            var defaults = @Html.Raw(System.Text.Json.JsonSerializer.Serialize((object)ViewBag.BrandDefaults, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }));
-            var type = '@t';
-            document.getElementById('brand').addEventListener('change', function () {
-                var d = defaults.find(function (x) { return x.id == this.value; }.bind(this));
-                if (!d) return;
-                var m = type === 'Tire' ? d.marginTire : type === 'Wheel' ? d.marginWheel : d.marginPart;
-                var margin = document.getElementById('margin');
-                if (!margin.value && m != null) margin.value = m;
-                var sup = document.getElementById('supplier');
-                if (!sup.value && d.preferredSupplierId) sup.value = d.preferredSupplierId;
-            });
-        </script>
-    }
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Products.css" asp-append-version="true" />
 }
+
+<div class="container-fluid py-3 px-lg-4 prod-form-shell">
+    <div class="row justify-content-center mx-0">
+        <div class="col-xl-10 col-xxl-9 prod-col">
+
+            <!-- Page Header -->
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="prod-edit-badge">
+                        <i class="bi @(t == ProductType.Tire ? "bi-vinyl-fill" : t == ProductType.Wheel ? "bi-disc-fill" : t == ProductType.Part ? "bi-wrench-adjustable" : "bi-box-seam-fill")"></i>
+                    </div>
+                    <div>
+                        <div class="d-flex align-items-center gap-2">
+                            <h3 class="fw-bold text-dark mb-0">@ViewData["Title"]</h3>
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">@t</span>
+                        </div>
+                        <p class="text-muted small mb-0">Catalog specifications, pricing and margins, supplier defaults, and stock rules</p>
+                    </div>
+                </div>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm align-self-start align-self-sm-center prod-back-btn">
+                    <i class="bi bi-arrow-left me-1"></i>Back to catalog
+                </a>
+            </div>
+
+            <form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? (int?)null : Model.Id)">
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small mb-4"></div>
+                }
+                <input type="hidden" asp-for="Type" />
+                @if (!isNew)
+                {
+                    <input type="hidden" name="id" value="@Model.Id" />
+                }
+
+                <!-- 1. General & Identity -->
+                <div class="card shadow-sm prod-edit-card prod-edit-top mb-4">
+                    <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+                        <span class="prod-section-icon bg-primary-subtle text-primary">
+                            <i class="bi bi-tag-fill"></i>
+                        </span>
+                        <div>
+                            <h5 class="fw-bold text-dark mb-0">General &amp; Identity</h5>
+                            <div class="text-muted small">Product category, SKU code, brand, and model description</div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            @if (isNew && !inModal)
+                            {
+                                <div class="col-sm-6 col-md-3">
+                                    <label class="form-label fw-semibold small text-dark">Type</label>
+                                    <select class="form-select" onchange="location='?type='+this.value">
+                                        @foreach (var x in Enum.GetValues<ProductType>())
+                                        {
+                                            <option value="@x" selected="@(x == t)">@x</option>
+                                        }
+                                    </select>
+                                </div>
+                            }
+
+                            <div class="col-sm-6 col-md-3">
+                                <label asp-for="Sku" class="form-label fw-semibold small text-dark">
+                                    SKU @(isNew ? Html.Raw("<span class=\"text-muted fw-normal\">(blank = generated)</span>") : "")
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted"><i class="bi bi-upc"></i></span>
+                                    <input asp-for="Sku" class="form-control font-monospace" readonly="@(!isNew)" maxlength="30" />
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6 col-md-3">
+                                <label asp-for="BrandId" class="form-label fw-semibold small text-dark">Brand <span class="text-danger">*</span></label>
+                                <select asp-for="BrandId" asp-items="(SelectList)ViewBag.Brands" class="form-select" id="brand"
+                                        data-brand-defaults="@(isNew ? System.Text.Json.JsonSerializer.Serialize((object)ViewBag.BrandDefaults, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }) : "")"
+                                        data-product-type="@t"></select>
+                            </div>
+
+                            <div class="col-sm-6 @(isNew && !inModal ? "col-md-3" : "col-md-6")">
+                                <label asp-for="Name" class="form-label fw-semibold small text-dark">Model / name <span class="text-danger">*</span></label>
+                                <input asp-for="Name" class="form-control" maxlength="100" placeholder="Model or item description" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Type-Specific Specs (Tire / Wheel / Part) -->
+                @if (t == ProductType.Tire || t == ProductType.Wheel || t == ProductType.Part)
+                {
+                    <div class="card shadow-sm prod-edit-card mb-4">
+                        <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+                            <span class="prod-section-icon bg-info-subtle text-info">
+                                <i class="bi bi-sliders2"></i>
+                            </span>
+                            <div>
+                                <h5 class="fw-bold text-dark mb-0">@t Specifications</h5>
+                                <div class="text-muted small">Dimensions, ratings, and fitment attributes for @t.ToString().ToLower() items</div>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row g-3">
+                                @if (t == ProductType.Tire)
+                                {
+                                    <div class="col-6 col-md-2">
+                                        <label asp-for="TireWidth" class="form-label fw-semibold small text-dark">Width <span class="text-danger">*</span> <span class="text-muted fw-normal">(125-355)</span></label>
+                                        <input asp-for="TireWidth" type="number" class="form-control font-monospace" />
+                                    </div>
+                                    <div class="col-6 col-md-2">
+                                        <label asp-for="TireAspect" class="form-label fw-semibold small text-dark">Aspect <span class="text-danger">*</span> <span class="text-muted fw-normal">(25-80)</span></label>
+                                        <input asp-for="TireAspect" type="number" class="form-control font-monospace" />
+                                    </div>
+                                    <div class="col-6 col-md-2">
+                                        <label asp-for="TireRim" class="form-label fw-semibold small text-dark">Rim <span class="text-danger">*</span> <span class="text-muted fw-normal">(10-26)</span></label>
+                                        <div class="input-group">
+                                            <input asp-for="TireRim" type="number" class="form-control font-monospace" />
+                                            <span class="input-group-text bg-light text-muted">"</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-2">
+                                        <label asp-for="LoadIndex" class="form-label fw-semibold small text-dark">Load index</label>
+                                        <select asp-for="LoadIndex" class="form-select font-monospace">
+                                            <option value="">-</option>
+                                            @foreach (var i in Enumerable.Range(60, 71))
+                                            {
+                                                <option>@i</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-6 col-md-2">
+                                        <label asp-for="SpeedRating" class="form-label fw-semibold small text-dark">Speed rating</label>
+                                        <select asp-for="SpeedRating" class="form-select font-monospace">
+                                            <option value="">-</option>
+                                            @foreach (var s in TireInventoryManagement.Controllers.ProductsController.SpeedRatings)
+                                            {
+                                                <option>@s</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-6 col-md-2">
+                                        <label asp-for="Season" class="form-label fw-semibold small text-dark">Season</label>
+                                        <select asp-for="Season" asp-items="Html.GetEnumSelectList<Season>()" class="form-select">
+                                            <option value="">-</option>
+                                        </select>
+                                    </div>
+                                }
+                                @if (t == ProductType.Wheel)
+                                {
+                                    <div class="col-6 col-md-2">
+                                        <label asp-for="WheelDiameter" class="form-label fw-semibold small text-dark">Diameter <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <input asp-for="WheelDiameter" type="number" step="any" class="form-control font-monospace" />
+                                            <span class="input-group-text bg-light text-muted">"</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-2">
+                                        <label asp-for="WheelWidth" class="form-label fw-semibold small text-dark">Width <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <input asp-for="WheelWidth" type="number" step="any" class="form-control font-monospace" />
+                                            <span class="input-group-text bg-light text-muted">"</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-2">
+                                        <label asp-for="Pcd" class="form-label fw-semibold small text-dark">PCD <span class="text-danger">*</span> <span class="text-muted fw-normal">(5x112)</span></label>
+                                        <input asp-for="Pcd" class="form-control font-monospace" placeholder="5x112" />
+                                    </div>
+                                    <div class="col-6 col-md-2">
+                                        <label asp-for="WheelOffset" class="form-label fw-semibold small text-dark">Offset <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <input asp-for="WheelOffset" type="number" class="form-control font-monospace" />
+                                            <span class="input-group-text bg-light text-muted">mm</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-2">
+                                        <label asp-for="CenterBore" class="form-label fw-semibold small text-dark">Center bore</label>
+                                        <div class="input-group">
+                                            <input asp-for="CenterBore" type="number" step="any" class="form-control font-monospace" />
+                                            <span class="input-group-text bg-light text-muted">mm</span>
+                                        </div>
+                                    </div>
+                                }
+                                @if (t == ProductType.Part)
+                                {
+                                    <div class="col-sm-6 col-md-4">
+                                        <label asp-for="Category" class="form-label fw-semibold small text-dark">Category <span class="text-danger">*</span></label>
+                                        <select asp-for="Category" class="form-select">
+                                            <option value="">-</option>
+                                            @foreach (var c in TireInventoryManagement.Controllers.ProductsController.Categories)
+                                            {
+                                                <option>@c</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <label asp-for="PartNumber" class="form-label fw-semibold small text-dark">Part number <span class="text-danger">*</span></label>
+                                        <input asp-for="PartNumber" class="form-control font-monospace" />
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <!-- 3. Pricing, Margin & Supplier -->
+                <div class="card shadow-sm prod-edit-card mb-4">
+                    <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+                        <span class="prod-section-icon bg-success-subtle text-success">
+                            <i class="bi bi-currency-dollar"></i>
+                        </span>
+                        <div>
+                            <h5 class="fw-bold text-dark mb-0">Pricing &amp; Supplier</h5>
+                            <div class="text-muted small">Unit of measure, cost/retail pricing, target margin, and preferred vendor</div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-sm-6 col-md-2">
+                                <label asp-for="Uom" class="form-label fw-semibold small text-dark">Unit of measure <span class="text-danger">*</span></label>
+                                <select asp-for="Uom" class="form-select">
+                                    @foreach (var u in TireInventoryManagement.Controllers.ProductsController.Uoms)
+                                    {
+                                        <option>@u</option>
+                                    }
+                                </select>
+                            </div>
+
+                            @if (showCost)
+                            {
+                                <div class="col-sm-6 col-md-2">
+                                    <label asp-for="Cost" class="form-label fw-semibold small text-dark">Cost</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light text-muted font-monospace">@currency</span>
+                                        <input asp-for="Cost" type="number" step="0.01" min="0" class="form-control font-monospace" />
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="col-sm-6 col-md-2">
+                                <label asp-for="RetailPrice" class="form-label fw-semibold small text-dark">Retail price <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted font-monospace">@currency</span>
+                                    <input asp-for="RetailPrice" type="number" step="0.01" min="0" class="form-control font-monospace" />
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6 col-md-3">
+                                <label asp-for="MarginPct" class="form-label fw-semibold small text-dark">Margin % <span class="text-muted fw-normal">(brand default)</span></label>
+                                <div class="input-group">
+                                    <input asp-for="MarginPct" type="number" step="0.1" min="0" max="99" class="form-control font-monospace" id="margin" />
+                                    <span class="input-group-text bg-light text-muted">%</span>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6 col-md-3">
+                                <label asp-for="PreferredSupplierId" class="form-label fw-semibold small text-dark">Preferred supplier</label>
+                                <select asp-for="PreferredSupplierId" asp-items="(SelectList)ViewBag.Suppliers" class="form-select" id="supplier">
+                                    <option value="">-</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Stock, Warranty & Status -->
+                <div class="card shadow-sm prod-edit-card mb-4">
+                    <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+                        <span class="prod-section-icon bg-warning-subtle text-warning-emphasis">
+                            <i class="bi bi-boxes"></i>
+                        </span>
+                        <div>
+                            <h5 class="fw-bold text-dark mb-0">Stock, Warranty &amp; Status</h5>
+                            <div class="text-muted small">Reorder thresholds, warranty coverage, serialization, and active state</div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3 align-items-center">
+                            @if (Model.IsStocked)
+                            {
+                                <div class="col-6 col-md-2">
+                                    <label asp-for="ReorderPoint" class="form-label fw-semibold small text-dark">Reorder point</label>
+                                    <input asp-for="ReorderPoint" type="number" min="0" class="form-control font-monospace" />
+                                </div>
+                                <div class="col-6 col-md-2">
+                                    <label asp-for="ReorderQuantity" class="form-label fw-semibold small text-dark">Reorder quantity</label>
+                                    <input asp-for="ReorderQuantity" type="number" min="0" class="form-control font-monospace" />
+                                </div>
+                            }
+
+                            <div class="col-6 col-md-2">
+                                <label asp-for="WarrantyMonths" class="form-label fw-semibold small text-dark">Warranty months</label>
+                                <div class="input-group">
+                                    <input asp-for="WarrantyMonths" type="number" min="0" class="form-control font-monospace" placeholder="from brand" />
+                                    <span class="input-group-text bg-light text-muted">mos</span>
+                                </div>
+                            </div>
+
+                            @if (Model.IsStocked)
+                            {
+                                <div class="col-6 col-md-3">
+                                    <div class="prod-switch-tile">
+                                        <div class="form-check form-switch mb-0">
+                                            <input asp-for="IsSerialized" class="form-check-input" role="switch" />
+                                            <label asp-for="IsSerialized" class="form-check-label fw-medium small">Serialized</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="col-6 col-md-3">
+                                <div class="prod-switch-tile">
+                                    <div class="form-check form-switch mb-0">
+                                        <input asp-for="IsActive" class="form-check-input" role="switch" />
+                                        <label asp-for="IsActive" class="form-check-label fw-medium small">Active</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Save Action Bar -->
+                <div class="card shadow-sm prod-edit-card">
+                    <div class="card-body py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span class="text-muted small">
+                            <i class="bi bi-info-circle me-1"></i>New items inherit margin and preferred supplier defaults when a brand is chosen.
+                        </span>
+                        <div class="d-flex align-items-center gap-2">
+                            <a class="btn btn-link text-secondary text-decoration-none px-3" asp-action="Index" data-bs-dismiss="modal">Cancel</a>
+                            <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold shadow-sm">
+                                <i class="bi bi-check2-circle me-1"></i>Save
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>

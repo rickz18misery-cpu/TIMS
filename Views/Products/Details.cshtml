@@ -6,178 +6,464 @@
     var canEdit = User.Has(Permission.EditCatalog);
     var showCost = User.Has(Permission.ViewCost);
     var alternatives = ViewBag.Alternatives as List<ProductRow>;
-    var dots = (List<StockDot>)ViewBag.Dots;
-    var locs = (Dictionary<int, string>)ViewBag.Locations;
+    var dots = ViewBag.Dots as List<StockDot> ?? new List<StockDot>();
+    var locs = ViewBag.Locations as Dictionary<int, string> ?? new Dictionary<int, string>();
+    var components = ViewBag.Components as List<Product> ?? new List<Product>();
+    var fitments = ViewBag.Fitments as List<VehicleFitment> ?? new List<VehicleFitment>();
+    var serials = ViewBag.Serials as List<SerialUnit> ?? new List<SerialUnit>();
+    var history = ViewBag.History as List<AuditLog> ?? new List<AuditLog>();
 }
-<div class="d-flex justify-content-between align-items-start mb-3">
-    <div>
-        <h3 class="mb-0">@p.Brand.Name @p.Name @(p.IsActive ? "" : "(inactive)")</h3>
-        <div class="text-muted">@p.Sku - @p.Type @p.SizeText @p.Season</div>
-    </div>
-    <div class="d-flex gap-2">
-        @if (canEdit)
-        {
-            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@p.Id">Edit</a>
-            <form asp-action="SetActive" asp-route-id="@p.Id" method="post"><input type="hidden" name="active" value="@((!p.IsActive).ToString().ToLower())" />
-                <button class="btn btn-outline-@(p.IsActive ? "warning" : "success")">@(p.IsActive ? "Deactivate" : "Activate")</button></form>
-        }
-        <a class="btn btn-link" asp-action="Index">Back</a>
-    </div>
-</div>
 
-<div class="row g-3">
-    <div class="col-lg-4">
-        <div class="card"><div class="card-header">Details</div>
-            <table class="table table-sm mb-0">
-                <tr><th>Retail price</th><td>@AppRuntime.Money(p.RetailPrice)</td></tr>
-                @if (showCost)
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Products.css" asp-append-version="true" />
+}
+
+<div class="container-fluid py-3 px-lg-4 prod-shell">
+
+    <!-- Page Header & Actions -->
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-start gap-3 mb-4">
+        <div>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <span class="prod-sku-pill">@p.Sku</span>
+                <span class="prod-spec-pill">@p.Type</span>
+                @if (!string.IsNullOrWhiteSpace(p.SizeText))
                 {
-                    <tr><th>Average cost</th><td>@AppRuntime.Money(p.Cost)</td></tr>
-                    <tr><th>Last cost</th><td>@AppRuntime.Money(p.LastCost)</td></tr>
-                    <tr><th>Margin</th><td>@(p.RetailPrice > 0 ? ((p.RetailPrice - p.Cost) / p.RetailPrice * 100).ToString("0.0") + "%" : "-") (default @p.MarginPct%)</td></tr>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace">@p.SizeText</span>
                 }
-                <tr><th>Unit</th><td>@p.Uom</td></tr>
-                @if (p.IsStocked) { <tr><th>Reorder</th><td>at @p.ReorderPoint, order @p.ReorderQuantity</td></tr> }
-                <tr><th>Warranty</th><td>@(ViewBag.Warranty != null ? ViewBag.Warranty + " months" : "-")</td></tr>
-                @if (p.Type == ProductType.Tire) { <tr><th>Load / speed</th><td>@p.LoadIndex @p.SpeedRating</td></tr> }
-                @if (p.Type == ProductType.Wheel) { <tr><th>Center bore</th><td>@p.CenterBore</td></tr> }
-                @if (p.Type == ProductType.Part) { <tr><th>Category / part no.</th><td>@p.Category / @p.PartNumber</td></tr> }
-                @if (p.IsSerialized) { <tr><th>Tracking</th><td>Serialized</td></tr> }
-            </table>
-        </div>
-    </div>
-
-    @if (p.IsStocked)
-    {
-        <div class="col-lg-8">
-            <div class="card"><div class="card-header">Stock</div>
-                <table class="table table-sm mb-0">
-                    <thead><tr><th>Location</th><th class="text-end">On hand</th><th class="text-end">Reserved</th><th class="text-end">Available</th><th>DOT (oldest first)</th></tr></thead>
-                    <tbody>
-                    @foreach (var l in Model.Levels)
-                    {
-                        <tr><td>@l.Location.Name</td><td class="text-end">@l.OnHand</td><td class="text-end">@l.Reserved</td><td class="text-end">@(l.OnHand - l.Reserved)</td>
-                            <td>@foreach (var d in dots.Where(x => x.LocationId == l.LocationId)) { <span class="badge bg-light text-dark border">@d.DotCode x @d.Quantity</span> }</td></tr>
-                    }
-                    @if (Model.Levels.Count == 0) { <tr><td colspan="5" class="text-muted">No stock recorded.</td></tr> }
-                    </tbody>
-                </table>
+                @if (p.Season.HasValue)
+                {
+                    <span class="badge bg-light text-dark border">@p.Season</span>
+                }
+                @if (!p.IsActive)
+                {
+                    <span class="badge bg-secondary-subtle text-secondary border">(inactive)</span>
+                }
             </div>
+            <h2 class="fw-bold text-dark mb-0">@p.Brand?.Name @p.Name</h2>
         </div>
-    }
 
-    @if (alternatives != null)
-    {
-        <div class="col-12">
-            <div class="alert alert-warning mb-2">Not available. Alternatives in stock:</div>
-            <table class="table table-sm bg-white">
-                @foreach (var a in alternatives)
-                {
-                    <tr><td><a data-modal="view" asp-action="Details" asp-route-id="@a.Product.Id">@a.Product.Sku</a></td><td>@a.Product.Brand.Name @a.Product.Name</td><td>@a.Product.SizeText</td>
-                        <td class="money">@AppRuntime.Money(a.Product.RetailPrice)</td><td>Available: @a.Available</td></tr>
-                }
-                @if (alternatives.Count == 0) { <tr><td class="text-muted">No alternatives found in stock.</td></tr> }
-            </table>
-        </div>
-    }
-
-    @if (p.Type == ProductType.Bundle)
-    {
-        <div class="col-lg-6">
-            <div class="card"><div class="card-header">Bundle components</div>
-                <table class="table table-sm mb-0">
-                    @foreach (var i in p.BundleItems)
-                    {
-                        <tr><td>@i.Component.Sku - @i.Component.Name</td><td>x @i.Quantity</td>
-                            <td>@if (canEdit) {<form asp-action="RemoveBundleItem" asp-route-id="@p.Id" method="post"><input type="hidden" name="itemId" value="@i.Id" /><button class="btn btn-sm btn-link text-danger">Remove</button></form>}</td></tr>
-                    }
-                </table>
-                @if (canEdit)
-                {
-                    <form asp-action="AddBundleItem" asp-route-id="@p.Id" method="post" class="card-body d-flex gap-2">
-                        <select name="componentId" class="form-select">
-                            @foreach (var c in (List<Product>)ViewBag.Components) { <option value="@c.Id">@c.Sku - @c.Name</option> }
-                        </select>
-                        <input name="quantity" type="number" min="1" value="1" class="form-control" style="width:90px" />
-                        <button class="btn btn-outline-primary">Add</button>
-                    </form>
-                }
-                <div class="card-footer text-muted small">The bundle price is shared across components on the receipt. Service lines do not change stock.</div>
-            </div>
-        </div>
-    }
-
-    <div class="col-lg-6">
-        <div class="card"><div class="card-header">Barcodes and part numbers</div>
-            <table class="table table-sm mb-0">
-                @foreach (var c in p.Codes)
-                {
-                    <tr><td>@c.Kind</td><td>@c.Code</td>
-                        <td>@if (canEdit) {<form asp-action="RemoveCode" asp-route-id="@p.Id" method="post"><input type="hidden" name="codeId" value="@c.Id" /><button class="btn btn-sm btn-link text-danger">Remove</button></form>}</td></tr>
-                }
-            </table>
+        <div class="d-flex flex-wrap align-items-center gap-2">
             @if (canEdit)
             {
-                <form asp-action="AddCode" asp-route-id="@p.Id" method="post" class="card-body d-flex gap-2">
-                    <select name="kind" asp-items="Html.GetEnumSelectList<CodeKind>()" class="form-select" style="width:200px"></select>
-                    <input name="code" class="form-control" placeholder="Code" maxlength="60" />
-                    <button class="btn btn-outline-primary">Add</button>
+                <a class="btn btn-outline-primary btn-sm px-3 py-2 fw-semibold" asp-action="Edit" asp-route-id="@p.Id">
+                    <i class="bi bi-pencil me-1"></i>Edit
+                </a>
+                <form asp-action="SetActive" asp-route-id="@p.Id" method="post" class="d-inline">
+                    <input type="hidden" name="active" value="@((!p.IsActive).ToString().ToLower())" />
+                    <button type="submit" class="btn btn-sm @(p.IsActive ? "btn-outline-warning" : "btn-outline-success") px-3 py-2 fw-semibold">
+                        <i class="bi @(p.IsActive ? "bi-pause-circle" : "bi-play-circle") me-1"></i>@(p.IsActive ? "Deactivate" : "Activate")
+                    </button>
                 </form>
             }
+            <a class="btn btn-outline-secondary btn-sm px-3 py-2 fw-medium prod-back-btn" asp-action="Index">
+                <i class="bi bi-arrow-left me-1"></i>Back
+            </a>
         </div>
     </div>
 
-    @if (p.Type == ProductType.Tire || p.Type == ProductType.Wheel)
-    {
-        <div class="col-lg-6">
-            <div class="card"><div class="card-header">Vehicle fitment</div>
-                <table class="table table-sm mb-0">
-                    @foreach (var f in (List<VehicleFitment>)ViewBag.Fitments)
+    <div class="row g-4">
+
+        <!-- Left Column: Product Details & Pricing -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm prod-card">
+                <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+                    <i class="bi bi-info-circle-fill text-primary"></i>
+                    <h5 class="fw-bold text-dark mb-0">Details</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <tbody>
+                            <tr>
+                                <th class="ps-3 text-muted fw-semibold small" style="width: 45%;">Retail price</th>
+                                <td class="pe-3 text-end font-monospace fw-bold text-primary">@AppRuntime.Money(p.RetailPrice)</td>
+                            </tr>
+                            @if (showCost)
+                            {
+                                <tr>
+                                    <th class="ps-3 text-muted fw-semibold small">Average cost</th>
+                                    <td class="pe-3 text-end font-monospace">@AppRuntime.Money(p.Cost)</td>
+                                </tr>
+                                <tr>
+                                    <th class="ps-3 text-muted fw-semibold small">Last cost</th>
+                                    <td class="pe-3 text-end font-monospace text-muted">@AppRuntime.Money(p.LastCost)</td>
+                                </tr>
+                                <tr>
+                                    <th class="ps-3 text-muted fw-semibold small">Margin</th>
+                                    <td class="pe-3 text-end font-monospace small">
+                                        @(p.RetailPrice > 0 ? ((p.RetailPrice - p.Cost) / p.RetailPrice * 100).ToString("0.0") + "%" : "-")
+                                        <span class="text-muted">(default @p.MarginPct%)</span>
+                                    </td>
+                                </tr>
+                            }
+                            <tr>
+                                <th class="ps-3 text-muted fw-semibold small">Unit</th>
+                                <td class="pe-3 text-end font-monospace small">@p.Uom</td>
+                            </tr>
+                            @if (p.IsStocked)
+                            {
+                                <tr>
+                                    <th class="ps-3 text-muted fw-semibold small">Reorder</th>
+                                    <td class="pe-3 text-end font-monospace small">at @p.ReorderPoint, order @p.ReorderQuantity</td>
+                                </tr>
+                            }
+                            <tr>
+                                <th class="ps-3 text-muted fw-semibold small">Warranty</th>
+                                <td class="pe-3 text-end font-monospace small">@(ViewBag.Warranty != null ? ViewBag.Warranty + " months" : "-")</td>
+                            </tr>
+                            @if (p.Type == ProductType.Tire)
+                            {
+                                <tr>
+                                    <th class="ps-3 text-muted fw-semibold small">Load / speed</th>
+                                    <td class="pe-3 text-end font-monospace small"><span class="badge bg-light text-dark border">@p.LoadIndex @p.SpeedRating</span></td>
+                                </tr>
+                            }
+                            @if (p.Type == ProductType.Wheel)
+                            {
+                                <tr>
+                                    <th class="ps-3 text-muted fw-semibold small">Center bore</th>
+                                    <td class="pe-3 text-end font-monospace small">@p.CenterBore</td>
+                                </tr>
+                            }
+                            @if (p.Type == ProductType.Part)
+                            {
+                                <tr>
+                                    <th class="ps-3 text-muted fw-semibold small">Category / part no.</th>
+                                    <td class="pe-3 text-end font-monospace small">@p.Category / @p.PartNumber</td>
+                                </tr>
+                            }
+                            @if (p.IsSerialized)
+                            {
+                                <tr>
+                                    <th class="ps-3 text-muted fw-semibold small">Tracking</th>
+                                    <td class="pe-3 text-end"><span class="badge bg-info-subtle text-info border border-info-subtle">Serialized</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Stock by Location & DOT Codes -->
+        @if (p.IsStocked)
+        {
+            <div class="col-lg-8">
+                <div class="card shadow-sm prod-card h-100">
+                    <div class="card-header bg-white border-bottom py-3 d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-boxes text-primary"></i>
+                            <h5 class="fw-bold text-dark mb-0">Stock</h5>
+                        </div>
+                        <span class="text-muted small">DOT oldest first</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle prod-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">Location</th>
+                                    <th class="text-end">On hand</th>
+                                    <th class="text-end">Reserved</th>
+                                    <th class="text-end">Available</th>
+                                    <th class="pe-4">DOT (oldest first)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.Levels.Count == 0)
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-4">No stock recorded.</td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    @foreach (var l in Model.Levels)
+                                    {
+                                        var avail = l.OnHand - l.Reserved;
+                                        var locDots = dots.Where(x => x.LocationId == l.LocationId).ToList();
+                                        <tr>
+                                            <td class="ps-4 fw-semibold text-dark text-nowrap">
+                                                <i class="bi bi-geo-alt text-muted me-1"></i>@l.Location.Name
+                                            </td>
+                                            <td class="text-end font-monospace">@l.OnHand</td>
+                                            <td class="text-end font-monospace text-muted">@l.Reserved</td>
+                                            <td class="text-end font-monospace">
+                                                <span class="badge @(avail <= 0 ? "bg-danger-subtle text-danger border border-danger-subtle" : "bg-success-subtle text-success border border-success-subtle")">
+                                                    @avail
+                                                </span>
+                                            </td>
+                                            <td class="pe-4">
+                                                @foreach (var d in locDots)
+                                                {
+                                                    <span class="dot-chip">@d.DotCode x @d.Quantity</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Stock Alternatives Banner & Table -->
+        @if (alternatives != null)
+        {
+            <div class="col-12">
+                <div class="card shadow-sm prod-card border-start border-warning border-4">
+                    <div class="card-header bg-warning-subtle border-bottom py-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-exclamation-triangle-fill text-warning-emphasis"></i>
+                        <span class="fw-bold text-dark">Not available. Alternatives in stock:</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle prod-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">SKU</th>
+                                    <th>Item</th>
+                                    <th>Size</th>
+                                    <th class="text-end">Retail</th>
+                                    <th class="text-end pe-4">Available</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (alternatives.Count == 0)
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-4">No alternatives found in stock.</td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    @foreach (var a in alternatives)
+                                    {
+                                        <tr>
+                                            <td class="ps-4 font-monospace">
+                                                <a class="fw-semibold text-decoration-none" data-modal="view" asp-action="Details" asp-route-id="@a.Product.Id">@a.Product.Sku</a>
+                                            </td>
+                                            <td class="fw-medium">@a.Product.Brand?.Name @a.Product.Name</td>
+                                            <td class="font-monospace small text-muted">@a.Product.SizeText</td>
+                                            <td class="text-end font-monospace fw-semibold">@AppRuntime.Money(a.Product.RetailPrice)</td>
+                                            <td class="text-end pe-4 font-monospace">
+                                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">@a.Available</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Bundle Components -->
+        @if (p.Type == ProductType.Bundle)
+        {
+            <div class="col-lg-6">
+                <div class="card shadow-sm prod-card h-100">
+                    <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-collection-fill text-primary"></i>
+                        <h5 class="fw-bold text-dark mb-0">Bundle components</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <tbody>
+                                @foreach (var i in p.BundleItems)
+                                {
+                                    <tr>
+                                        <td class="ps-4 fw-medium">
+                                            <span class="font-monospace small text-muted me-1">@i.Component.Sku</span> - @i.Component.Name
+                                        </td>
+                                        <td class="text-end font-monospace text-nowrap">x @i.Quantity</td>
+                                        <td class="text-end pe-4 text-nowrap">
+                                            @if (canEdit)
+                                            {
+                                                <form asp-action="RemoveBundleItem" asp-route-id="@p.Id" method="post" class="d-inline">
+                                                    <input type="hidden" name="itemId" value="@i.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Remove</button>
+                                                </form>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (canEdit)
                     {
-                        <tr><td>@f.Make @f.Model</td><td>@f.YearFrom - @f.YearTo</td>
-                            <td>@if (canEdit) {<form asp-action="RemoveFitment" asp-route-id="@p.Id" method="post"><input type="hidden" name="fitmentId" value="@f.Id" /><button class="btn btn-sm btn-link text-danger">Remove</button></form>}</td></tr>
+                        <form asp-action="AddBundleItem" asp-route-id="@p.Id" method="post" class="card-body bg-light border-top d-flex flex-wrap gap-2">
+                            <select name="componentId" class="form-select form-select-sm flex-grow-1" style="min-width: 180px;">
+                                @foreach (var c in components)
+                                {
+                                    <option value="@c.Id">@c.Sku - @c.Name</option>
+                                }
+                            </select>
+                            <input name="quantity" type="number" min="1" value="1" class="form-control form-control-sm font-monospace" style="width: 90px;" />
+                            <button type="submit" class="btn btn-sm btn-primary fw-semibold px-3">Add</button>
+                        </form>
                     }
-                </table>
+                    <div class="card-footer bg-white text-muted small">
+                        The bundle price is shared across components on the receipt. Service lines do not change stock.
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Barcodes and Part Numbers -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm prod-card h-100">
+                <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+                    <i class="bi bi-upc-scan text-primary"></i>
+                    <h5 class="fw-bold text-dark mb-0">Barcodes and part numbers</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <tbody>
+                            @foreach (var c in p.Codes)
+                            {
+                                <tr>
+                                    <td class="ps-4 text-nowrap"><span class="badge bg-light text-dark border">@c.Kind</span></td>
+                                    <td class="font-monospace small fw-semibold">@c.Code</td>
+                                    <td class="text-end pe-4 text-nowrap">
+                                        @if (canEdit)
+                                        {
+                                            <form asp-action="RemoveCode" asp-route-id="@p.Id" method="post" class="d-inline">
+                                                <input type="hidden" name="codeId" value="@c.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Remove</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
                 @if (canEdit)
                 {
-                    <form asp-action="AddFitment" asp-route-id="@p.Id" method="post" class="card-body d-flex gap-2">
-                        <input name="make" class="form-control" placeholder="Make" />
-                        <input name="model" class="form-control" placeholder="Model" />
-                        <input name="yearFrom" type="number" class="form-control" placeholder="From" style="width:100px" />
-                        <input name="yearTo" type="number" class="form-control" placeholder="To" style="width:100px" />
-                        <button class="btn btn-outline-primary">Add</button>
+                    <form asp-action="AddCode" asp-route-id="@p.Id" method="post" class="card-body bg-light border-top d-flex flex-wrap gap-2">
+                        <select name="kind" asp-items="Html.GetEnumSelectList<CodeKind>()" class="form-select form-select-sm" style="width: 170px;"></select>
+                        <input name="code" class="form-control form-control-sm font-monospace flex-grow-1" placeholder="Code" maxlength="60" style="min-width: 140px;" />
+                        <button type="submit" class="btn btn-sm btn-primary fw-semibold px-3">Add</button>
                     </form>
                 }
             </div>
         </div>
-    }
 
-    @if (p.IsSerialized)
-    {
-        <div class="col-lg-6">
-            <div class="card"><div class="card-header">Serial numbers</div>
-                <table class="table table-sm mb-0">
-                    @foreach (var s in (List<SerialUnit>)ViewBag.Serials)
+        <!-- Vehicle Fitment -->
+        @if (p.Type == ProductType.Tire || p.Type == ProductType.Wheel)
+        {
+            <div class="col-lg-6">
+                <div class="card shadow-sm prod-card h-100">
+                    <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-car-front-fill text-primary"></i>
+                        <h5 class="fw-bold text-dark mb-0">Vehicle fitment</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <tbody>
+                                @foreach (var f in fitments)
+                                {
+                                    <tr>
+                                        <td class="ps-4 fw-medium">@f.Make @f.Model</td>
+                                        <td class="font-monospace small text-muted text-nowrap">@f.YearFrom - @f.YearTo</td>
+                                        <td class="text-end pe-4 text-nowrap">
+                                            @if (canEdit)
+                                            {
+                                                <form asp-action="RemoveFitment" asp-route-id="@p.Id" method="post" class="d-inline">
+                                                    <input type="hidden" name="fitmentId" value="@f.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Remove</button>
+                                                </form>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (canEdit)
                     {
-                        <tr><td>@s.Serial</td><td>@s.Status</td><td>@(s.LocationId.HasValue && locs.ContainsKey(s.LocationId.Value) ? locs[s.LocationId.Value] : "")</td>
-                            <td>@if (s.SaleId.HasValue) { <a asp-controller="Sales" asp-action="Details" asp-route-id="@s.SaleId">Sale</a> }</td></tr>
+                        <form asp-action="AddFitment" asp-route-id="@p.Id" method="post" class="card-body bg-light border-top d-flex flex-wrap gap-2">
+                            <input name="make" class="form-control form-control-sm flex-grow-1" placeholder="Make" style="min-width: 110px;" />
+                            <input name="model" class="form-control form-control-sm flex-grow-1" placeholder="Model" style="min-width: 110px;" />
+                            <input name="yearFrom" type="number" class="form-control form-control-sm font-monospace" placeholder="From" style="width: 90px;" />
+                            <input name="yearTo" type="number" class="form-control form-control-sm font-monospace" placeholder="To" style="width: 90px;" />
+                            <button type="submit" class="btn btn-sm btn-primary fw-semibold px-3">Add</button>
+                        </form>
                     }
-                </table>
+                </div>
             </div>
-        </div>
-    }
+        }
 
-    @if (showCost)
-    {
-        <div class="col-lg-6">
-            <div class="card"><div class="card-header">Price and cost history</div>
-                <table class="table table-sm mb-0">
-                    @foreach (var h in (List<AuditLog>)ViewBag.History)
-                    {
-                        <tr><td>@h.Date.ToString("yyyy-MM-dd HH:mm")</td><td>@h.Action</td><td>@h.OldValue &rarr; @h.NewValue</td><td>@h.UserName</td></tr>
-                    }
-                </table>
+        <!-- Serial Numbers -->
+        @if (p.IsSerialized)
+        {
+            <div class="col-lg-6">
+                <div class="card shadow-sm prod-card h-100">
+                    <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-qr-code text-primary"></i>
+                        <h5 class="fw-bold text-dark mb-0">Serial numbers</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle prod-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">Serial</th>
+                                    <th>Status</th>
+                                    <th>Location</th>
+                                    <th class="pe-4"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var s in serials)
+                                {
+                                    <tr>
+                                        <td class="ps-4 font-monospace small fw-semibold">@s.Serial</td>
+                                        <td><span class="badge bg-light text-dark border">@s.Status</span></td>
+                                        <td class="small">@(s.LocationId.HasValue && locs.ContainsKey(s.LocationId.Value) ? locs[s.LocationId.Value] : "")</td>
+                                        <td class="pe-4 text-end">
+                                            @if (s.SaleId.HasValue)
+                                            {
+                                                <a class="btn btn-sm btn-outline-secondary py-0 px-2" asp-controller="Sales" asp-action="Details" asp-route-id="@s.SaleId">Sale</a>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
-        </div>
-    }
+        }
+
+        <!-- Price and Cost History -->
+        @if (showCost)
+        {
+            <div class="col-lg-6">
+                <div class="card shadow-sm prod-card h-100">
+                    <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-clock-history text-primary"></i>
+                        <h5 class="fw-bold text-dark mb-0">Price and cost history</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <tbody>
+                                @foreach (var h in history)
+                                {
+                                    <tr>
+                                        <td class="ps-4 font-monospace small text-muted text-nowrap">@h.Date.ToString("yyyy-MM-dd HH:mm")</td>
+                                        <td class="text-nowrap"><span class="badge bg-primary-subtle text-primary">@h.Action</span></td>
+                                        <td class="font-monospace small">@h.OldValue &rarr; @h.NewValue</td>
+                                        <td class="pe-4 small text-end text-nowrap">@h.UserName</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+
+    </div>
 </div>

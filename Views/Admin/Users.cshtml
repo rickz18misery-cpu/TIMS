@@ -4,33 +4,9 @@
     var activeCount = Model.Count(x => x.IsActive);
 }
 
-<style>
-    body {
-        background-color: #f4f6f9;
-    }
-    .users-card {
-        border: 0;
-        border-radius: 14px;
-    }
-    .users-table thead th {
-        background-color: #f8fafc;
-        color: #475569;
-        font-size: 0.76rem;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        border-bottom: 2px solid #e2e8f0;
-        white-space: nowrap;
-    }
-    .user-badge {
-        font-family: var(--bs-font-monospace);
-        background-color: #f1f5f9;
-        color: #0f172a;
-        padding: 0.25rem 0.55rem;
-        border-radius: 6px;
-        font-size: 0.84rem;
-        font-weight: 600;
-    }
-</style>
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Admin.css" asp-append-version="true" />
+}
 
 <div class="container-fluid py-3 px-lg-4">
 
@@ -46,6 +22,9 @@
             <span class="badge bg-white text-dark border shadow-sm px-3 py-2">
                 <i class="bi bi-person-check text-success me-1"></i>@activeCount active / @Model.Count total
             </span>
+            <button type="button" class="btn btn-primary fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#newUserModal">
+                <i class="bi bi-person-plus-fill me-1"></i>Add New User
+            </button>
         </div>
     </div>
 
@@ -145,18 +124,21 @@
         </div>
     </div>
 
-    <!-- New User Card -->
-    <div class="card shadow-sm users-card" style="max-width: 760px;">
-        <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+    <!-- New User Modal -->
+    <div class="modal fade" id="newUserModal" tabindex="-1" aria-labelledby="newUserModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content users-card">
+        <div class="modal-header py-3 d-flex align-items-center gap-2">
             <span class="badge bg-primary-subtle text-primary p-2 rounded-3">
                 <i class="bi bi-person-plus-fill fs-6"></i>
             </span>
-            <div>
-                <h5 class="fw-bold text-dark mb-0">New user</h5>
+            <div class="me-auto">
+                <h5 class="modal-title fw-bold text-dark mb-0" id="newUserModalLabel">New user</h5>
                 <div class="text-muted small">Create a new shop login account</div>
             </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="card-body p-4">
+        <div class="modal-body p-4">
             <form asp-action="SaveUser" method="post" class="row g-3">
                 <input type="hidden" name="id" value="0" />
                 <input type="hidden" name="isActive" value="true" />
@@ -212,13 +194,16 @@
                     </div>
                 </div>
 
-                <div class="col-12 pt-1">
+                <div class="col-12 pt-1 d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-light border px-4" data-bs-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-primary px-4 fw-semibold shadow-sm">
                         <i class="bi bi-person-plus me-1"></i>Create user
                     </button>
                 </div>
             </form>
         </div>
+        </div>
+      </div>
     </div>
 
 </div>

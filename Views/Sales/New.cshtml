@@ -1,98 +1,267 @@
 @model SaleInput
 @using TireInventoryManagement.Controllers
 @{
-    bool isQuote = ViewBag.IsQuote;
+    bool isQuote = ViewBag.IsQuote ?? false;
     ViewData["Title"] = isQuote ? "New quote" : "New sale";
     var result = ViewBag.Result as SaleResult;
     var s = (AppSetting)ViewBag.Settings;
     var customer = ViewBag.Customer as Customer;
-    var cart = (List<CartItem>)ViewBag.Cart;
+    var cart = ViewBag.Cart as List<CartItem> ?? new List<CartItem>();
+    bool isManager = ViewBag.IsManager ?? false;
 }
-<h3>@ViewData["Title"]</h3>
-@if (result != null)
-{
-    <div class="alert alert-danger"><b>The @(isQuote ? "quote" : "sale") was not saved:</b><ul class="mb-0">@foreach (var e in result.Errors) { <li>@e</li> }</ul></div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Sales.css" asp-append-version="true" />
 }
-<form asp-action="New" method="post" id="saleForm" autocomplete="off">
-    <input type="hidden" name="isQuote" value="@(isQuote ? "true" : "false")" />
-    <input type="hidden" name="FromQuoteId" value="@Model.FromQuoteId" />
-    <input type="hidden" name="CustomerId" id="customerId" value="@Model.CustomerId" />
 
-    <div class="row g-3 mb-3">
-        <div class="col-lg-6">
-            <div class="card"><div class="card-header">Buyer</div><div class="card-body">
-                <div id="chosen" class="@(customer == null ? "d-none" : "")">
-                    <b id="chosenName">@customer?.Name</b> <span id="chosenInfo" class="text-muted">@customer?.Phone</span>
-                    <button type="button" class="btn btn-sm btn-link" id="clearCustomer">Change</button>
+<div class="container-fluid py-3 px-lg-4">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="pos-badge">
+                <i class="bi @(isQuote ? "bi-file-earmark-text" : "bi-cart-check")"></i>
+            </div>
+            <div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <h2 class="fw-bold text-dark mb-0">@ViewData["Title"]</h2>
+                    <span class="badge @(isQuote ? "bg-primary-subtle text-primary border border-primary-subtle" : "bg-success-subtle text-success border border-success-subtle")">
+                        @(isQuote ? "Quotation" : "Point of Sale")
+                    </span>
                 </div>
-                <div id="buyerFields" class="@(customer != null ? "d-none" : "")">
-                    <div class="position-relative mb-2">
-                        <input id="custQ" class="form-control" placeholder="Search customer by name or phone, or leave empty for walk-in" />
-                        <div id="custResults" class="search-results d-none"></div>
-                    </div>
-                    <div class="row g-2">
-                        <div class="col-md-6"><input name="BuyerName" value="@Model.BuyerName" class="form-control" placeholder="Buyer name (optional)" maxlength="100" /></div>
-                        <div class="col-md-6"><input name="BuyerPhone" value="@Model.BuyerPhone" class="form-control" placeholder="Phone (optional)" maxlength="30" /></div>
-                    </div>
-                    <div class="form-check mt-2"><input type="checkbox" class="form-check-input" name="SaveCustomer" value="true" id="saveCust" /><label for="saveCust" class="form-check-label">Save as a new customer</label></div>
-                </div>
-            </div></div>
+                <p class="text-muted small mb-0">
+                    @(isQuote ? "Build a customer quote and reserve available stock until expiry" : "Scan items, apply discounts or price levels, and record payments")
+                </p>
+            </div>
         </div>
-        <div class="col-lg-3">
-            <label class="form-label">Location</label>
-            <select name="LocationId" asp-items="(SelectList)ViewBag.Locations" class="form-select" id="locationId"></select>
-        </div>
+
+        <a class="btn btn-outline-secondary btn-sm px-3 py-2 fw-medium align-self-start align-self-sm-center" asp-action="Index">
+            <i class="bi bi-arrow-left me-1"></i>Cancel
+        </a>
     </div>
 
-    <div class="position-relative mb-2 col-lg-6">
-        <input id="itemQ" class="form-control" placeholder="Scan barcode or search SKU, name, brand" autofocus />
-        <div id="itemResults" class="search-results d-none"></div>
-    </div>
-
-    <div class="table-responsive">
-    <table class="table table-sm bg-white" id="cart">
-        <thead><tr><th>Item</th><th style="width:90px">Qty</th><th style="width:110px">Sold as</th><th class="money">Price</th><th style="width:90px">Disc %</th><th class="money">Total</th>@if (!isQuote) {<th>Serials</th>}<th></th></tr></thead>
-        <tbody></tbody>
-    </table>
-    </div>
-
-    <div class="row g-3">
-        <div class="col-lg-6">
-            @if (!isQuote)
-            {
-                <div class="card"><div class="card-header">Payment</div><div class="card-body">
-                    <div id="payments"></div>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" id="addPay">Add payment</button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" id="fillPay">Pay full amount</button>
-                </div></div>
-                @if (!(bool)ViewBag.IsManager && result != null && result.ApprovalReasons.Count > 0)
+    <!-- Error Summary Alert -->
+    @if (result != null && result.Errors.Count > 0)
+    {
+        <div class="alert alert-danger shadow-sm border-0 rounded-3 mb-4">
+            <div class="fw-bold mb-1">
+                <i class="bi bi-exclamation-octagon-fill me-1"></i>The @(isQuote ? "quote" : "sale") was not saved:
+            </div>
+            <ul class="mb-0 small">
+                @foreach (var e in result.Errors)
                 {
-                    <div class="card border-warning mt-3"><div class="card-header">Manager approval required</div><div class="card-body">
-                        <ul>@foreach (var r in result.ApprovalReasons) { <li>@r</li> }</ul>
-                        <div class="row g-2">
-                            <div class="col"><input name="ManagerUser" class="form-control" placeholder="Manager user name" /></div>
-                            <div class="col"><input name="ManagerPassword" type="password" class="form-control" placeholder="Manager password" /></div>
-                        </div>
-                    </div></div>
+                    <li>@e</li>
                 }
-            }
+            </ul>
         </div>
-        <div class="col-lg-4 offset-lg-2">
-            <table class="table table-sm">
-                <tr><td>Subtotal</td><td class="money" id="tSub">0</td></tr>
-                <tr><td>Discount</td><td class="money" id="tDisc">0</td></tr>
-                <tr><td>VAT (@s.TaxRatePct%)</td><td class="money" id="tTax">0</td></tr>
-                <tr class="fw-bold fs-5"><td>Total</td><td class="money" id="tTotal">0</td></tr>
-                @if (!isQuote) { <tr><td>Change</td><td class="money" id="tChange">0</td></tr> }
-            </table>
-            <div class="small text-muted">Prices are confirmed by the server when saving. Discounts above @s.CounterDiscountLimitPct% or sales below cost or under @s.MinMarginPct% margin need a manager.</div>
+    }
+
+    <form asp-action="New" method="post" id="saleForm" autocomplete="off">
+        <input type="hidden" name="isQuote" value="@(isQuote ? "true" : "false")" />
+        <input type="hidden" name="FromQuoteId" value="@Model.FromQuoteId" />
+        <input type="hidden" name="CustomerId" id="customerId" value="@Model.CustomerId" />
+
+        <!-- Buyer & Location Row -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-7">
+                <div class="card shadow-sm pos-top-card h-100">
+                    <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-person-badge-fill text-primary"></i>
+                        <h5 class="fw-bold text-dark mb-0">Buyer</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div id="chosen" class="pos-chosen-box d-flex justify-content-between align-items-center gap-2 @(customer == null ? "d-none" : "")">
+                            <div>
+                                <i class="bi bi-person-check-fill text-primary me-1"></i>
+                                <b id="chosenName" class="text-dark">@customer?.Name</b>
+                                <span id="chosenInfo" class="text-muted font-monospace small ms-1">@customer?.Phone</span>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 fw-medium" id="clearCustomer">Change</button>
+                        </div>
+
+                        <div id="buyerFields" class="@(customer != null ? "d-none" : "")">
+                            <div class="position-relative mb-3">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted"><i class="bi bi-search"></i></span>
+                                    <input id="custQ" class="form-control" placeholder="Search customer by name or phone, or leave empty for walk-in" />
+                                </div>
+                                <div id="custResults" class="search-results d-none"></div>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <input name="BuyerName" value="@Model.BuyerName" class="form-control" placeholder="Buyer name (optional)" maxlength="100" />
+                                </div>
+                                <div class="col-md-6">
+                                    <input name="BuyerPhone" value="@Model.BuyerPhone" class="form-control font-monospace" placeholder="Phone (optional)" maxlength="30" />
+                                </div>
+                            </div>
+                            <div class="form-check form-switch mt-3 mb-0">
+                                <input type="checkbox" role="switch" class="form-check-input" name="SaveCustomer" value="true" id="saveCust" />
+                                <label for="saveCust" class="form-check-label small fw-medium">Save as a new customer</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card shadow-sm pos-top-card h-100">
+                    <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-geo-alt-fill text-primary"></i>
+                        <h5 class="fw-bold text-dark mb-0">Location &amp; Lookup</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <label for="locationId" class="form-label fw-semibold small text-dark">Location</label>
+                            <select name="LocationId" asp-items="(SelectList)ViewBag.Locations" class="form-select" id="locationId"></select>
+                        </div>
+                        <div class="position-relative">
+                            <label for="itemQ" class="form-label fw-semibold small text-dark">Add item</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted"><i class="bi bi-upc-scan"></i></span>
+                                <input id="itemQ" class="form-control font-monospace" placeholder="Scan barcode or search SKU, name, brand" autofocus />
+                            </div>
+                            <div id="itemResults" class="search-results d-none"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-    </div>
-    <div class="mt-3">
-        <button class="btn btn-primary btn-lg">@(isQuote ? "Create quote and reserve stock" : "Complete sale")</button>
-        <a class="btn btn-link" asp-action="Index">Cancel</a>
-    </div>
-</form>
+
+        <!-- Cart Lines Card -->
+        <div class="card shadow-sm pos-card mb-4">
+            <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+                <i class="bi bi-basket-fill text-primary"></i>
+                <h5 class="fw-bold text-dark mb-0">Cart Items</h5>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle pos-table mb-0" id="cart">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Item</th>
+                            <th style="width: 95px;">Qty</th>
+                            <th style="width: 120px;">Sold as</th>
+                            <th class="text-end money">Price</th>
+                            <th style="width: 95px;">Disc %</th>
+                            <th class="text-end money">Total</th>
+                            @if (!isQuote)
+                            {
+                                <th style="min-width: 150px;">Serials</th>
+                            }
+                            <th class="pe-4 text-end" style="width: 80px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Payments, Approval & Summary Row -->
+        <div class="row g-4">
+            <div class="col-lg-6">
+                @if (!isQuote)
+                {
+                    <div class="card shadow-sm pos-card">
+                        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center gap-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-credit-card-fill text-primary"></i>
+                                <h5 class="fw-bold text-dark mb-0">Payment</h5>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary fw-medium" id="addPay">
+                                    <i class="bi bi-plus-lg me-1"></i>Add payment
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary fw-semibold" id="fillPay">
+                                    Pay full amount
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <div id="payments"></div>
+                        </div>
+                    </div>
+
+                    @if (!isManager && result != null && result.ApprovalReasons.Count > 0)
+                    {
+                        <div class="card shadow-sm pos-warn-card mt-4">
+                            <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+                                <i class="bi bi-shield-lock-fill text-warning"></i>
+                                <h5 class="fw-bold text-dark mb-0">Manager approval required</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <ul class="small text-dark mb-3">
+                                    @foreach (var r in result.ApprovalReasons)
+                                    {
+                                        <li>@r</li>
+                                    }
+                                </ul>
+                                <div class="row g-2">
+                                    <div class="col-sm-6">
+                                        <input name="ManagerUser" class="form-control font-monospace" placeholder="Manager user name" />
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <input name="ManagerPassword" type="password" class="form-control" placeholder="Manager password" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card shadow-sm pos-top-card">
+                    <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-calculator-fill text-primary"></i>
+                        <h5 class="fw-bold text-dark mb-0">Summary</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <table class="table table-sm table-borderless pos-totals-table mb-3">
+                            <tbody>
+                                <tr>
+                                    <td class="text-muted">Subtotal</td>
+                                    <td class="money font-monospace text-end" id="tSub">0</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Discount</td>
+                                    <td class="money font-monospace text-end text-danger" id="tDisc">0</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">VAT (@s.TaxRatePct%)</td>
+                                    <td class="money font-monospace text-end" id="tTax">0</td>
+                                </tr>
+                                <tr class="fw-bold fs-5 pos-grand-total">
+                                    <td>Total</td>
+                                    <td class="money font-monospace text-end" id="tTotal">0</td>
+                                </tr>
+                                @if (!isQuote)
+                                {
+                                    <tr>
+                                        <td class="text-muted">Change</td>
+                                        <td class="money font-monospace fw-semibold text-success text-end" id="tChange">0</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+
+                        <div class="small text-muted mb-4">
+                            <i class="bi bi-info-circle me-1"></i>Prices are confirmed by the server when saving. Discounts above @s.CounterDiscountLimitPct% or sales below cost or under @s.MinMarginPct% margin need a manager.
+                        </div>
+
+                        <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 pt-3 border-top">
+                            <a class="btn btn-outline-secondary px-3" asp-action="Index">Cancel</a>
+                            <button type="submit" class="btn btn-primary btn-lg px-4 fw-semibold shadow-sm">
+                                <i class="bi @(isQuote ? "bi-bookmark-check" : "bi-check2-circle") me-1"></i>@(isQuote ? "Create quote and reserve stock" : "Complete sale")
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+</div>
 
 @section Scripts {
 <script>
@@ -123,10 +292,15 @@
         tbody.innerHTML = '';
         cart.forEach((c, i) => {
             const tr = el('tr');
-            const td0 = el('td'); td0.appendChild(el('div', {}, c.sku)); td0.appendChild(el('div', { class: 'small text-muted' }, c.text)); tr.appendChild(td0);
-            const qty = el('input', { type: 'number', min: '1', class: 'form-control form-control-sm', value: c.qty });
+            const td0 = el('td', { class: 'ps-4' });
+            td0.appendChild(el('div', { class: 'font-monospace fw-semibold text-dark' }, c.sku));
+            td0.appendChild(el('div', { class: 'small text-muted' }, c.text));
+            tr.appendChild(td0);
+
+            const qty = el('input', { type: 'number', min: '1', class: 'form-control form-control-sm font-monospace text-end', value: c.qty });
             qty.oninput = () => { c.qty = parseInt(qty.value) || 0; totals(); };
             const tdQ = el('td'); tdQ.appendChild(qty); tr.appendChild(tdQ);
+
             const tdS = el('td');
             if (c.setAllowed) {
                 const sel = el('select', { class: 'form-select form-select-sm' });
@@ -135,23 +309,32 @@
                 tdS.appendChild(sel);
             }
             tr.appendChild(tdS);
-            tr.appendChild(el('td', { class: 'money' }, money(c.price)));
-            const disc = el('input', { type: 'number', min: '0', max: '100', step: '0.1', class: 'form-control form-control-sm', value: c.disc || 0 });
+
+            tr.appendChild(el('td', { class: 'text-end font-monospace money text-nowrap' }, money(c.price)));
+
+            const disc = el('input', { type: 'number', min: '0', max: '100', step: '0.1', class: 'form-control form-control-sm font-monospace text-end', value: c.disc || 0 });
             disc.oninput = () => { c.disc = parseFloat(disc.value) || 0; totals(); };
             const tdD = el('td'); tdD.appendChild(disc); tr.appendChild(tdD);
-            const tot = el('td', { class: 'money', 'data-total': i }); tr.appendChild(tot);
+
+            const tot = el('td', { class: 'text-end font-monospace fw-semibold money text-nowrap', 'data-total': i });
+            tr.appendChild(tot);
+
             if (!isQuote) {
                 const tdSn = el('td');
                 if (c.serialized) {
-                    const ta = el('textarea', { class: 'form-control form-control-sm', rows: '1', placeholder: 'Serial numbers' }); ta.value = c.serials || '';
+                    const ta = el('textarea', { class: 'form-control form-control-sm font-monospace', rows: '1', placeholder: 'Serial numbers' });
+                    ta.value = c.serials || '';
                     ta.oninput = () => { c.serials = ta.value; };
                     tdSn.appendChild(ta);
                 }
                 tr.appendChild(tdSn);
             }
-            const rm = el('button', { type: 'button', class: 'btn btn-sm btn-link text-danger' }, 'Remove');
+
+            const rm = el('button', { type: 'button', class: 'btn btn-sm btn-outline-danger py-0 px-2', title: 'Remove' });
+            rm.innerHTML = '<i class="bi bi-trash"></i>';
             rm.onclick = () => { cart.splice(i, 1); render(); };
-            const tdR = el('td'); tdR.appendChild(rm); tr.appendChild(tdR);
+            const tdR = el('td', { class: 'pe-4 text-end' }); tdR.appendChild(rm); tr.appendChild(tdR);
+
             tbody.appendChild(tr);
         });
         totals();
@@ -240,12 +423,14 @@
         if (isQuote) return;
         const box = $('payments');
         const row = el('div', { class: 'd-flex gap-2 mb-2' });
-        const sel = el('select', { class: 'form-select pay-method' });
+        const sel = el('select', { class: 'form-select form-select-sm pay-method', style: 'max-width: 130px;' });
         methods.forEach(m => { const o = el('option', { value: m }, m); if (p && p.method === m) o.selected = true; sel.appendChild(o); });
-        const amt = el('input', { type: 'number', step: '0.01', min: '0', class: 'form-control pay-amount', placeholder: 'Amount' }); if (p && p.amount) amt.value = p.amount;
+        const amt = el('input', { type: 'number', step: '0.01', min: '0', class: 'form-control form-control-sm font-monospace text-end pay-amount', placeholder: 'Amount' }); if (p && p.amount) amt.value = p.amount;
         amt.oninput = totals;
-        const ref = el('input', { class: 'form-control pay-ref', placeholder: 'Reference', maxlength: '60' }); if (p && p.reference) ref.value = p.reference;
-        const rm = el('button', { type: 'button', class: 'btn btn-link text-danger' }, 'x'); rm.onclick = () => { row.remove(); totals(); };
+        const ref = el('input', { class: 'form-control form-control-sm font-monospace pay-ref', placeholder: 'Reference', maxlength: '60' }); if (p && p.reference) ref.value = p.reference;
+        const rm = el('button', { type: 'button', class: 'btn btn-sm btn-outline-danger px-2', title: 'Remove payment' });
+        rm.innerHTML = '<i class="bi bi-x-lg"></i>';
+        rm.onclick = () => { row.remove(); totals(); };
         [sel, amt, ref, rm].forEach(x => row.appendChild(x));
         box.appendChild(row);
     }

@@ -1,19 +1,119 @@
 @model Supplier
-@{ ViewData["Title"] = Model.Id == 0 ? "New supplier" : "Edit supplier"; }
-<h3>@ViewData["Title"]</h3>
-<form asp-action="Save" method="post" class="col-lg-8">
-    <div asp-validation-summary="All" class="alert alert-danger"></div>
-    <input type="hidden" asp-for="Id" />
-    <div class="row g-3">
-        <div class="col-md-6"><label class="form-label">Name *</label><input asp-for="Name" class="form-control" /></div>
-        <div class="col-md-6"><label class="form-label">Contact</label><input asp-for="ContactName" class="form-control" /></div>
-        <div class="col-md-4"><label class="form-label">Phone</label><input asp-for="Phone" class="form-control" /></div>
-        <div class="col-md-4"><label class="form-label">Email</label><input asp-for="Email" class="form-control" /></div>
-        <div class="col-md-2"><label class="form-label">Lead time (days)</label><input asp-for="LeadTimeDays" type="number" class="form-control" /></div>
-        <div class="col-md-2"><label class="form-label">Payment terms</label><input asp-for="PaymentTerms" class="form-control" /></div>
-        <div class="col-12"><label class="form-label">Address</label><input asp-for="Address" class="form-control" /></div>
-        <div class="col-12"><label class="form-label">Notes</label><textarea asp-for="Notes" class="form-control" rows="2"></textarea></div>
-        <div class="col-12"><div class="form-check"><input asp-for="IsActive" class="form-check-input" /><label class="form-check-label">Active</label></div></div>
+@{
+    ViewData["Title"] = Model.Id == 0 ? "New supplier" : "Edit supplier";
+    var isNew = Model.Id == 0;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Suppliers.css" asp-append-version="true" />
+}
+
+<div class="container-fluid py-3 px-lg-4 sup-form-shell">
+    <div class="row justify-content-center mx-0">
+        <div class="col-xl-8 col-lg-9 col-md-11 sup-form-col">
+
+            <!-- Page Header -->
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="sup-form-badge">
+                    <i class="bi @(isNew ? "bi-building-add" : "bi-pencil-square")"></i>
+                </div>
+                <div>
+                    <h2 class="fw-bold text-dark mb-0">@ViewData["Title"]</h2>
+                    <p class="text-muted small mb-0">
+                        @(isNew ? "Add a tire, wheel, or parts supplier record" : $"Update details and terms for {Model.Name}")
+                    </p>
+                </div>
+            </div>
+
+            <!-- Supplier Form Card -->
+            <div class="card shadow-sm sup-form-card">
+                <div class="card-body p-4 p-md-5 sup-form-card-body">
+                    <form asp-action="Save" method="post">
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div asp-validation-summary="All" class="alert alert-danger py-2 px-3 small mb-4"></div>
+                        }
+
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="Name" class="form-label fw-semibold small text-dark">
+                                    Name <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted"><i class="bi bi-building"></i></span>
+                                    <input asp-for="Name" class="form-control" placeholder="Supplier or distributor name" autofocus required />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="ContactName" class="form-label fw-semibold small text-dark">Contact</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted"><i class="bi bi-person"></i></span>
+                                    <input asp-for="ContactName" class="form-control" placeholder="Primary account contact" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Phone" class="form-label fw-semibold small text-dark">Phone</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted"><i class="bi bi-telephone"></i></span>
+                                    <input asp-for="Phone" class="form-control font-monospace" placeholder="Phone number" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Email" class="form-label fw-semibold small text-dark">Email</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted"><i class="bi bi-envelope"></i></span>
+                                    <input asp-for="Email" type="email" class="form-control" placeholder="orders@supplier.com" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-2">
+                                <label asp-for="LeadTimeDays" class="form-label fw-semibold small text-dark">Lead time (days)</label>
+                                <input asp-for="LeadTimeDays" type="number" min="0" class="form-control font-monospace text-end" />
+                            </div>
+
+                            <div class="col-md-2">
+                                <label asp-for="PaymentTerms" class="form-label fw-semibold small text-dark">Payment terms</label>
+                                <input asp-for="PaymentTerms" class="form-control font-monospace" placeholder="NET 30" />
+                            </div>
+
+                            <div class="col-12">
+                                <label asp-for="Address" class="form-label fw-semibold small text-dark">Address</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted"><i class="bi bi-geo-alt"></i></span>
+                                    <input asp-for="Address" class="form-control" placeholder="Warehouse or billing address" />
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label asp-for="Notes" class="form-label fw-semibold small text-dark">Notes</label>
+                                <textarea asp-for="Notes" class="form-control" rows="2" placeholder="Delivery windows, minimum order rules, or remarks"></textarea>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="sup-switch-box">
+                                    <div class="form-check form-switch mb-0">
+                                        <input asp-for="IsActive" class="form-check-input" role="switch" />
+                                        <label asp-for="IsActive" class="form-check-label fw-semibold small text-dark">Active</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-end gap-2 mt-4 pt-3 border-top">
+                            <a class="btn btn-outline-secondary px-3" asp-action="Index" data-bs-dismiss="modal">Cancel</a>
+                            <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold shadow-sm">
+                                <i class="bi bi-check2-circle me-1"></i>Save
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
     </div>
-    <div class="mt-3"><button class="btn btn-primary">Save</button> <a class="btn btn-link" asp-action="Index">Cancel</a></div>
-</form>
+</div>

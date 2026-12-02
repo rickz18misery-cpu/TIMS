@@ -1,0 +1,217 @@
+/* ---- Details ---- */
+body {
+    background-color: #f4f6f9;
+}
+
+.prod-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.prod-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.prod-sku-pill {
+    font-family: var(--bs-font-monospace);
+    background-color: #0f172a;
+    color: #ffffff;
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.prod-spec-pill {
+    background-color: #e2e8f0;
+    color: #1e293b;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.dot-chip {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.78rem;
+    background-color: #f8fafc;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 0.15rem 0.45rem;
+    display: inline-block;
+    margin: 0.1rem 0.15rem 0.1rem 0;
+}
+
+/* Modal pop-up support if opened via data-modal="view" */
+.modal .prod-shell {
+    padding: 0.25rem;
+}
+
+.modal .prod-back-btn {
+    display: none;
+}
+
+/* ---- Fitment ---- */
+.fitment-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.fitment-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.fitment-sku-link {
+    font-family: var(--bs-font-monospace);
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 0.15rem 0.45rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.fitment-sku-link:hover {
+        background-color: #dbeafe;
+        color: #1e40af;
+    }
+
+/* ---- Form ---- */
+.prod-edit-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.prod-edit-top {
+    border-top: 4px solid #2563eb;
+}
+
+.prod-edit-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background-color: #eff6ff;
+    color: #2563eb;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.prod-section-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.prod-switch-tile {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.validation-summary-valid {
+    display: none;
+}
+
+.validation-summary-errors ul {
+    margin-bottom: 0;
+    padding-left: 1.2rem;
+}
+
+/* Occupy full modal width */
+.modal .prod-form-shell {
+    width: 100%;
+    max-width: 100%;
+    padding: 0.25rem 0.35rem;
+}
+
+.modal .prod-col {
+    flex: 0 0 100%;
+    max-width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+/* Standalone full-page styling */
+body:not(.modal-open) {
+    background-color: #f4f6f9;
+}
+
+/* ---- Index ---- */
+.cat-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.cat-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.cat-sku-link {
+    font-family: var(--bs-font-monospace);
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 0.18rem 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.cat-sku-link:hover {
+        background-color: #dbeafe;
+        color: #1e40af;
+    }
+
+.cat-loc-pill {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.75rem;
+    background-color: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 0.15rem 0.45rem;
+    display: inline-block;
+    margin: 0.1rem 0.15rem 0.1rem 0;
+}
+
+.cat-switch-strip {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.45rem 0.75rem;
+}

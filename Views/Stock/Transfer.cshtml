@@ -1,24 +1,146 @@
-@{ ViewData["Title"] = "Transfer stock"; }
-<h3>Transfer stock</h3>
-<form asp-action="Transfer" method="post" class="col-lg-6">
-    <div asp-validation-summary="All" class="alert alert-danger"></div>
-    <div class="mb-3"><label class="form-label">SKU or barcode *</label><input name="sku" value="@ViewBag.Sku" class="form-control" id="sku" />
-        <div class="form-text" id="info"></div></div>
-    <div class="row g-3 mb-3">
-        <div class="col-md-4"><label class="form-label">From *</label><select name="fromId" asp-items="(SelectList)ViewBag.Locations" class="form-select"></select></div>
-        <div class="col-md-4"><label class="form-label">To *</label>
-            <select name="toId" class="form-select">@foreach (var l in (SelectList)ViewBag.Locations) { <option value="@l.Value" selected="@(l.Value == (ViewBag.ToId?.ToString()))">@l.Text</option> }</select></div>
-        <div class="col-md-4"><label class="form-label">Quantity *</label><input name="quantity" type="number" min="1" value="@ViewBag.Qty" class="form-control" /></div>
+@{
+    ViewData["Title"] = "Transfer stock";
+    var skuVal = ViewBag.Sku as string;
+    var toIdVal = ViewBag.ToId?.ToString();
+    var qtyVal = ViewBag.Qty?.ToString();
+    var serialsVal = ViewBag.Serials as string;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Stock.css" asp-append-version="true" />
+}
+
+<div class="container-fluid py-3 px-lg-4 xfer-shell">
+    <div class="row justify-content-center mx-0">
+        <div class="col-xl-7 col-lg-8 col-md-10 xfer-col">
+
+            <!-- Page Header -->
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="xfer-badge">
+                    <i class="bi bi-arrow-left-right"></i>
+                </div>
+                <div>
+                    <h2 class="fw-bold text-dark mb-0">Transfer stock</h2>
+                    <p class="text-muted small mb-0">Move inventory between bays, storage racks, or branch locations</p>
+                </div>
+            </div>
+
+            <!-- Transfer Form Card -->
+            <div class="card shadow-sm xfer-card">
+                <div class="card-body p-4 p-md-5 xfer-card-body">
+                    <form asp-action="Transfer" method="post">
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div asp-validation-summary="All" class="alert alert-danger py-2 px-3 small mb-4"></div>
+                        }
+
+                        <div class="mb-3">
+                            <label for="sku" class="form-label fw-semibold small text-dark">
+                                SKU or barcode <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted"><i class="bi bi-upc-scan"></i></span>
+                                <input id="sku"
+                                       name="sku"
+                                       value="@skuVal"
+                                       class="form-control font-monospace"
+                                       placeholder="Scan or enter SKU / barcode"
+                                       autofocus
+                                       required />
+                            </div>
+                            <div class="xfer-lookup-pill" id="info"></div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label for="xferFrom" class="form-label fw-semibold small text-dark">
+                                    From <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted"><i class="bi bi-box-arrow-up-right"></i></span>
+                                    <select id="xferFrom"
+                                            name="fromId"
+                                            asp-items="(SelectList)ViewBag.Locations"
+                                            class="form-select"></select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="xferTo" class="form-label fw-semibold small text-dark">
+                                    To <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted"><i class="bi bi-box-arrow-in-down-right"></i></span>
+                                    <select id="xferTo" name="toId" class="form-select">
+                                        @foreach (var l in (SelectList)ViewBag.Locations)
+                                        {
+                                            <option value="@l.Value" selected="@(l.Value == toIdVal)">@l.Text</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="xferQty" class="form-label fw-semibold small text-dark">
+                                    Quantity <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted"><i class="bi bi-hash"></i></span>
+                                    <input id="xferQty"
+                                           name="quantity"
+                                           type="number"
+                                           min="1"
+                                           value="@qtyVal"
+                                           class="form-control font-monospace"
+                                           placeholder="1"
+                                           required />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="xferSerials" class="form-label fw-semibold small text-dark">
+                                Serial numbers <span class="text-muted fw-normal">(serialized items only)</span>
+                            </label>
+                            <textarea id="xferSerials"
+                                      name="serials"
+                                      class="form-control font-monospace small"
+                                      rows="2"
+                                      placeholder="One serial number per line or comma-separated">@serialsVal</textarea>
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-end gap-2 pt-3 border-top">
+                            <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold shadow-sm">
+                                <i class="bi bi-arrow-left-right me-1"></i>Transfer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
     </div>
-    <div class="mb-3"><label class="form-label">Serial numbers (serialized items only)</label><textarea name="serials" class="form-control" rows="2">@ViewBag.Serials</textarea></div>
-    <button class="btn btn-primary">Transfer</button>
-</form>
+</div>
+
 @section Scripts {
 <script>
-    document.getElementById('sku').addEventListener('change', async e => {
-        const r = await fetch('@Url.Action("Lookup", "Products")?q=' + encodeURIComponent(e.target.value));
-        const list = await r.json();
-        document.getElementById('info').textContent = list.length ? list[0].sku + ' - ' + list[0].text + (list[0].serialized ? ' (serialized)' : '') : 'Not found';
-    });
+    (function () {
+        const skuInput = document.getElementById('sku');
+        const infoEl = document.getElementById('info');
+        if (!skuInput || !infoEl) return;
+
+        skuInput.addEventListener('change', async function (e) {
+            const val = e.target.value.trim();
+            if (!val) {
+                infoEl.textContent = '';
+                return;
+            }
+            const r = await fetch('@Url.Action("Lookup", "Products")?q=' + encodeURIComponent(val));
+            const list = await r.json();
+            infoEl.textContent = list.length
+                ? list[0].sku + ' - ' + list[0].text + (list[0].serialized ? ' (serialized)' : '')
+                : 'Not found';
+        });
+    })();
 </script>
 }

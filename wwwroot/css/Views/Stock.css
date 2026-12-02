@@ -1,0 +1,348 @@
+/* ---- Adjustments ---- */
+body {
+    background-color: #f4f6f9;
+}
+
+.adj-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.adj-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.adj-sku-pill {
+    font-family: var(--bs-font-monospace);
+    background-color: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 0.15rem 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+/* ---- Count ---- */
+.cnt-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.cnt-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.cnt-num-pill {
+    font-family: var(--bs-font-monospace);
+    background-color: #0f172a;
+    color: #ffffff;
+    padding: 0.22rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.cnt-sku-pill {
+    font-family: var(--bs-font-monospace);
+    background-color: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 0.15rem 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.cnt-approve-card {
+    border: 0;
+    border-top: 3px solid #16a34a;
+    border-radius: 14px;
+}
+
+/* ---- Counts ---- */
+.cnt-list-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.cnt-start-card {
+    border: 0;
+    border-top: 4px solid #2563eb;
+    border-radius: 14px;
+}
+
+.cnt-list-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.cnt-code-link {
+    font-family: var(--bs-font-monospace);
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 0.18rem 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.cnt-code-link:hover {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.cnt-code-plain {
+    font-family: var(--bs-font-monospace);
+    background-color: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 0.18rem 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+/* ---- Index ---- */
+.stk-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.stk-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.stk-sku-link {
+    font-family: var(--bs-font-monospace);
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 0.18rem 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.stk-sku-link:hover {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.stk-loc-line {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.78rem;
+    line-height: 1.45;
+}
+
+.stk-dot-chip {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.76rem;
+    background-color: #f8fafc;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 0.14rem 0.45rem;
+    display: inline-block;
+    margin: 0.1rem 0.15rem 0.1rem 0;
+}
+
+.stk-switch-box {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.4rem 0.75rem;
+}
+
+/* ---- Movements ---- */
+.mov-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.mov-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.mov-sku-pill {
+    font-family: var(--bs-font-monospace);
+    background-color: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 0.15rem 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.mov-ref-pill {
+    font-family: var(--bs-font-monospace);
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 0.12rem 0.45rem;
+    font-size: 0.76rem;
+    display: inline-block;
+}
+
+/* ---- NewAdjustment ---- */
+.adj-new-card {
+    border: 0;
+    border-top: 4px solid #2563eb;
+    border-radius: 14px;
+}
+
+.adj-new-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background-color: #eff6ff;
+    color: #2563eb;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.adj-policy-box {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 3px solid #2563eb;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+}
+
+.validation-summary-valid {
+    display: none;
+}
+
+.validation-summary-errors ul {
+    margin-bottom: 0;
+    padding-left: 1.2rem;
+}
+
+/* Full-width layout inside modal pop-up */
+.modal .adj-new-shell {
+    width: 100%;
+    max-width: 100%;
+    padding: 0.25rem 0.35rem;
+}
+
+.modal .adj-new-col {
+    flex: 0 0 100%;
+    max-width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.modal .adj-new-card {
+    border: 0;
+    box-shadow: none !important;
+    background: transparent;
+}
+
+.modal .adj-new-card-body {
+    padding: 0.25rem !important;
+}
+
+/* Standalone full-page styling */
+body:not(.modal-open) {
+    background-color: #f4f6f9;
+}
+
+/* ---- Transfer ---- */
+.xfer-card {
+    border: 0;
+    border-top: 4px solid #2563eb;
+    border-radius: 14px;
+}
+
+.xfer-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background-color: #eff6ff;
+    color: #2563eb;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.xfer-lookup-pill {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.78rem;
+    background-color: #f8fafc;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 0.35rem 0.65rem;
+    margin-top: 0.45rem;
+}
+
+.xfer-lookup-pill:empty {
+    display: none;
+}
+
+/* Full-width layout inside modal pop-up */
+.modal .xfer-shell {
+    width: 100%;
+    max-width: 100%;
+    padding: 0.25rem 0.35rem;
+}
+
+.modal .xfer-col {
+    flex: 0 0 100%;
+    max-width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.modal .xfer-card {
+    border: 0;
+    box-shadow: none !important;
+    background: transparent;
+}
+
+.modal .xfer-card-body {
+    padding: 0.25rem !important;
+}

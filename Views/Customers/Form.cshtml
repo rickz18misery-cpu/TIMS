@@ -3,68 +3,9 @@
     ViewData["Title"] = Model.Id == 0 ? "New customer" : "Edit customer";
 }
 
-<style>
-    .cust-icon-badge {
-        width: 42px;
-        height: 42px;
-        border-radius: 10px;
-        background-color: #eff6ff;
-        color: #2563eb;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.2rem;
-        flex-shrink: 0;
-    }
-
-    .manager-tile {
-        background-color: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        padding: 1rem;
-    }
-
-    .validation-summary-valid {
-        display: none;
-    }
-
-    .validation-summary-errors ul {
-        margin-bottom: 0;
-        padding-left: 1.2rem;
-    }
-
-    /* Full-width layout inside modal pop-up */
-    .modal .cust-shell {
-        width: 100%;
-        padding: 0.25rem 0.5rem 0.5rem;
-    }
-
-    .modal .cust-card {
-        border: 0;
-        box-shadow: none !important;
-        background: transparent;
-    }
-
-    .modal .cust-card-body {
-        padding: 0 !important;
-    }
-
-    /* Standalone full-page fallback if opened outside modal */
-    body:not(.modal-open) .cust-shell {
-        max-width: 640px;
-        margin: 1.5rem auto;
-    }
-
-    body:not(.modal-open) .cust-card {
-        border: 0;
-        border-top: 4px solid #2563eb;
-        border-radius: 14px;
-    }
-
-    body:not(.modal-open) .cust-card-body {
-        padding: 2rem;
-    }
-</style>
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Customers.css" asp-append-version="true" />
+}
 
 <div class="cust-shell">
 

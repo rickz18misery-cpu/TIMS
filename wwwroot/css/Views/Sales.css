@@ -1,0 +1,281 @@
+/* ---- Details ---- */
+body {
+    background-color: #f4f6f9;
+}
+
+.sale-toolbar-card {
+    border: 0;
+    border-top: 4px solid #2563eb;
+    border-radius: 14px;
+}
+
+.sale-void-card {
+    border: 0;
+    border-left: 4px solid #dc2626;
+    border-radius: 12px;
+}
+
+.sale-num-pill {
+    font-family: var(--bs-font-monospace);
+    background-color: #0f172a;
+    color: #ffffff;
+    padding: 0.22rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.receipt {
+    max-width: 820px;
+    margin: 0 auto;
+    background-color: #ffffff;
+    border: 0;
+    border-radius: 14px;
+    box-shadow: 0 0.125rem 0.25rem rgba(15, 23, 42, 0.075);
+    padding: 2rem 2.25rem;
+}
+
+.receipt .duplicate {
+    display: inline-block;
+    font-family: var(--bs-font-monospace);
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    color: #b91c1c;
+    background-color: #fef2f2;
+    border: 1.5px solid #dc2626;
+    border-radius: 6px;
+    padding: 0.2rem 0.65rem;
+}
+
+.receipt-meta-box {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+}
+
+.receipt-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.receipt-totals-table td {
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+}
+
+.receipt-totals-table tr.receipt-grand-total td {
+    border-top: 2px solid #0f172a;
+    border-bottom: 2px solid #0f172a;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    font-size: 1rem;
+}
+
+@media print {
+    body {
+        background-color: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .d-print-none {
+        display: none !important;
+    }
+    .sale-doc-shell {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+    }
+    .receipt {
+        max-width: 100% !important;
+        box-shadow: none !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        padding: 0.25rem !important;
+    }
+    .receipt-meta-box {
+        background-color: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+    }
+    .receipt .duplicate {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        border-color: #000000 !important;
+    }
+}
+
+/* ---- Index ---- */
+.sls-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.sls-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.sls-num-link {
+    font-family: var(--bs-font-monospace);
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 0.18rem 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.sls-num-link:hover {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.sls-cn-pill {
+    font-family: var(--bs-font-monospace);
+    background-color: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    padding: 0.12rem 0.42rem;
+    font-size: 0.74rem;
+    display: inline-block;
+}
+
+/* ---- New ---- */
+.pos-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.pos-top-card {
+    border: 0;
+    border-top: 4px solid #2563eb;
+    border-radius: 14px;
+}
+
+.pos-warn-card {
+    border: 0;
+    border-top: 4px solid #d97706;
+    border-radius: 14px;
+}
+
+.pos-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background-color: #eff6ff;
+    color: #2563eb;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.pos-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.search-results {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 1050;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    box-shadow: 0 0.5rem 1rem rgba(15, 23, 42, 0.12);
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.search-results > div {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+    color: #0f172a;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+}
+
+.search-results > div:last-child {
+    border-bottom: 0;
+}
+
+.search-results > div:hover {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+}
+
+.pos-chosen-box {
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 0.65rem 0.85rem;
+}
+
+.pos-totals-table td {
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+}
+
+.pos-totals-table tr.pos-grand-total td {
+    border-top: 2px solid #0f172a;
+    border-bottom: 2px solid #0f172a;
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+}
+
+/* ---- Quotes ---- */
+.qts-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.qts-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.qts-num-link {
+    font-family: var(--bs-font-monospace);
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 0.18rem 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.qts-num-link:hover {
+    background-color: #dbeafe;
+    color: #1e40af;
+}

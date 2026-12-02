@@ -1,15 +1,132 @@
 @model List<StockReceipt>
-@{ ViewData["Title"] = "Stock-in receipts"; }
-<div class="d-flex justify-content-between mb-2">
-    <h3>Stock-in receipts</h3>
-    <div><a class="btn btn-primary" asp-action="Direct">Add inventory</a> <a class="btn btn-outline-secondary" asp-action="Import">CSV import</a></div>
+@{
+    ViewData["Title"] = "Stock-in receipts";
+    var qVal = ViewBag.Q as string;
+    var totalUnits = Model.Sum(r => r.Lines.Sum(l => l.Quantity));
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/StockIn.css" asp-append-version="true" />
+}
+
+<div class="container-fluid py-3 px-lg-4">
+
+    <!-- Page Header & Actions -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+        <div>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <h2 class="fw-bold text-dark mb-0">
+                    <i class="bi bi-receipt-cutoff text-primary me-2"></i>Stock-in receipts
+                </h2>
+                <span class="badge bg-white text-dark border shadow-sm px-3 py-2 font-monospace">
+                    @Model.Count receipt(s) &bull; @totalUnits unit(s)
+                </span>
+            </div>
+            <p class="text-muted small mb-0">Browse posted stock-ins, supplier invoices, and line/unit totals or start a new receiving entry</p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 align-self-start align-self-sm-center">
+            <a class="btn btn-primary btn-sm px-3 py-2 fw-semibold shadow-sm" asp-action="Direct">
+                <i class="bi bi-plus-lg me-1"></i>Add inventory
+            </a>
+            <a class="btn btn-outline-secondary btn-sm px-3 py-2 fw-medium bg-white" asp-action="Import">
+                <i class="bi bi-filetype-csv me-1"></i>CSV import
+            </a>
+        </div>
+    </div>
+
+    <!-- Search Toolbar Card -->
+    <div class="card shadow-sm rcpts-card mb-4">
+        <div class="card-body p-3">
+            <form method="get" class="row g-2 align-items-center">
+                <div class="col-sm-8 col-md-5 col-lg-4">
+                    <label class="visually-hidden" for="rcptSearch">Receipt or invoice number</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light text-muted"><i class="bi bi-search"></i></span>
+                        <input id="rcptSearch"
+                               name="q"
+                               value="@qVal"
+                               class="form-control font-monospace"
+                               placeholder="Receipt or invoice number" />
+                    </div>
+                </div>
+                <div class="col-auto d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm px-3 fw-semibold">
+                        Search
+                    </button>
+                    @if (!string.IsNullOrWhiteSpace(qVal))
+                    {
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-sm px-3">
+                            Clear
+                        </a>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Receipts Table Card -->
+    <div class="card shadow-sm rcpts-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle rcpts-table mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Number</th>
+                        <th>Date</th>
+                        <th>Supplier</th>
+                        <th>Invoice</th>
+                        <th class="text-end">Lines</th>
+                        <th class="text-end">Units</th>
+                        <th class="pe-4">Posted by</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-5">
+                                <i class="bi bi-receipt fs-2 d-block mb-2"></i>
+                                No stock-in receipts match your search.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var r in Model)
+                        {
+                            var unitSum = r.Lines.Sum(l => l.Quantity);
+
+                            <tr>
+                                <td class="ps-4 text-nowrap">
+                                    <a class="rcpts-num-link" asp-action="Details" asp-route-id="@r.Id">@r.Number</a>
+                                </td>
+                                <td class="font-monospace small text-muted text-nowrap">
+                                    @r.Date.ToString("yyyy-MM-dd")
+                                </td>
+                                <td class="fw-semibold text-dark">
+                                    @r.Supplier?.Name
+                                </td>
+                                <td class="text-nowrap">
+                                    @if (!string.IsNullOrWhiteSpace(r.InvoiceNo))
+                                    {
+                                        <span class="rcpts-inv-pill">@r.InvoiceNo</span>
+                                    }
+                                </td>
+                                <td class="text-end font-monospace text-nowrap">
+                                    <span class="badge bg-light text-dark border">@r.Lines.Count</span>
+                                </td>
+                                <td class="text-end font-monospace fw-bold text-primary text-nowrap">
+                                    @unitSum
+                                </td>
+                                <td class="pe-4 small text-nowrap">
+                                    <i class="bi bi-person text-muted me-1"></i>@r.User?.FullName
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
 </div>
-<form method="get" class="d-flex gap-2 mb-3 col-md-5"><input name="q" value="@ViewBag.Q" class="form-control" placeholder="Receipt or invoice number" /><button class="btn btn-outline-secondary">Search</button></form>
-<table class="table table-sm table-striped bg-white">
-    <thead><tr><th>Number</th><th>Date</th><th>Supplier</th><th>Invoice</th><th class="text-end">Lines</th><th class="text-end">Units</th><th>Posted by</th></tr></thead>
-    @foreach (var r in Model)
-    {
-        <tr><td><a asp-action="Details" asp-route-id="@r.Id">@r.Number</a></td><td>@r.Date.ToString("yyyy-MM-dd")</td><td>@r.Supplier.Name</td><td>@r.InvoiceNo</td>
-            <td class="text-end">@r.Lines.Count</td><td class="text-end">@r.Lines.Sum(l => l.Quantity)</td><td>@r.User.FullName</td></tr>
-    }
-</table>

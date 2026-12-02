@@ -1,20 +1,130 @@
 @model List<Supplier>
-@{ ViewData["Title"] = "Suppliers"; }
-<div class="d-flex justify-content-between mb-2">
-    <h3>Suppliers</h3>
-    <div>
-        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-showInactive="@(!(bool)ViewBag.ShowInactive)">@((bool)ViewBag.ShowInactive ? "Hide inactive" : "Show inactive")</a>
-        @if (User.Has(Permission.CreatePo)) { <a class="btn btn-primary" data-modal asp-action="Create">New supplier</a> }
+@{
+    ViewData["Title"] = "Suppliers";
+    var showInactive = (bool)(ViewBag.ShowInactive ?? false);
+    var canEdit = User.Has(Permission.CreatePo);
+    var activeCount = Model.Count(s => s.IsActive);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Suppliers.css" asp-append-version="true" />
+}
+
+<div class="container-fluid py-3 px-lg-4">
+
+    <!-- Page Header & Actions -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+        <div>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <h2 class="fw-bold text-dark mb-0">
+                    <i class="bi bi-building text-primary me-2"></i>Suppliers
+                </h2>
+                <span class="badge bg-white text-dark border shadow-sm px-3 py-2 font-monospace">
+                    @activeCount active@(showInactive ? $" / {Model.Count} total" : "")
+                </span>
+            </div>
+            <p class="text-muted small mb-0">Manage tire, wheel, and parts vendors, lead times, and payment terms</p>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2 align-self-start align-self-sm-center">
+            <a class="btn btn-outline-secondary btn-sm px-3 py-2 fw-medium bg-white"
+               asp-action="Index"
+               asp-route-showInactive="@(!showInactive)">
+                <i class="bi @(showInactive ? "bi-eye-slash" : "bi-eye") me-1"></i>@(showInactive ? "Hide inactive" : "Show inactive")
+            </a>
+            @if (canEdit)
+            {
+                <a class="btn btn-primary btn-sm px-3 py-2 fw-semibold shadow-sm"
+                   data-modal
+                   asp-action="Create">
+                    <i class="bi bi-plus-lg me-1"></i>New supplier
+                </a>
+            }
+        </div>
     </div>
+
+    <!-- Suppliers Table Card -->
+    <div class="card shadow-sm sups-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle sups-table mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Name</th>
+                        <th>Contact</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Lead time</th>
+                        <th>Terms</th>
+                        <th>Status</th>
+                        <th class="pe-4 text-end"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-5">
+                                <i class="bi bi-building fs-2 d-block mb-2"></i>
+                                No suppliers found.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var s in Model)
+                        {
+                            <tr class="@(s.IsActive ? "" : "table-light text-muted")">
+                                <td class="ps-4 text-nowrap">
+                                    <a class="sups-name-link"
+                                       data-modal="view"
+                                       asp-action="Details"
+                                       asp-route-id="@s.Id">@s.Name</a>
+                                </td>
+                                <td class="text-nowrap">
+                                    @if (!string.IsNullOrWhiteSpace(s.ContactName))
+                                    {
+                                        <i class="bi bi-person text-muted me-1"></i>@s.ContactName
+                                    }
+                                </td>
+                                <td class="font-monospace small text-nowrap">
+                                    @s.Phone
+                                </td>
+                                <td class="small text-nowrap">
+                                    @s.Email
+                                </td>
+                                <td class="font-monospace text-nowrap">
+                                    <span class="badge bg-light text-dark border">@s.LeadTimeDays days</span>
+                                </td>
+                                <td class="font-monospace small text-nowrap">
+                                    @s.PaymentTerms
+                                </td>
+                                <td class="text-nowrap">
+                                    @if (s.IsActive)
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary border">Inactive</span>
+                                    }
+                                </td>
+                                <td class="pe-4 text-end text-nowrap">
+                                    @if (canEdit)
+                                    {
+                                        <a class="btn btn-sm btn-outline-primary py-1 px-2 fw-medium"
+                                           data-modal
+                                           asp-action="Edit"
+                                           asp-route-id="@s.Id">
+                                            <i class="bi bi-pencil-square me-1"></i>Edit
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
 </div>
-<table class="table table-sm table-striped bg-white">
-    <thead><tr><th>Name</th><th>Contact</th><th>Phone</th><th>Email</th><th>Lead time</th><th>Terms</th><th>Status</th><th></th></tr></thead>
-    <tbody>
-    @foreach (var s in Model)
-    {
-        <tr><td><a data-modal="view" asp-action="Details" asp-route-id="@s.Id">@s.Name</a></td><td>@s.ContactName</td><td>@s.Phone</td><td>@s.Email</td><td>@s.LeadTimeDays days</td><td>@s.PaymentTerms</td>
-            <td>@(s.IsActive ? "Active" : "Inactive")</td>
-            <td>@if (User.Has(Permission.CreatePo)) { <a data-modal asp-action="Edit" asp-route-id="@s.Id">Edit</a> }</td></tr>
-    }
-    </tbody>
-</table>

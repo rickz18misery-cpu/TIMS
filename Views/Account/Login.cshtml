@@ -3,48 +3,9 @@
     Layout = "_Layout";
 }
 
-<style>
-    body {
-        background-color: #f4f6f9;
-    }
-    .login-wrapper {
-        min-height: calc(100vh - 96px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 1.5rem 0.75rem;
-    }
-    .login-card {
-        width: 100%;
-        max-width: 420px;
-        border: 0;
-        border-top: 4px solid #2563eb;
-        border-radius: 14px;
-        overflow: hidden;
-    }
-    .login-brand-icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 12px;
-        background: linear-gradient(135deg, #0f172a 0%, #2563eb 100%);
-        color: #ffffff;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.5rem;
-        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
-    }
-    .login-card .form-control {
-        height: 44px;
-    }
-    .login-card .validation-summary-errors ul {
-        margin-bottom: 0;
-        padding-left: 1.2rem;
-    }
-	.validation-summary-valid {
-    display: none;
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Account.css" asp-append-version="true" />
 }
-</style>
 
 <div class="login-wrapper">
     <div class="card shadow-sm login-card">

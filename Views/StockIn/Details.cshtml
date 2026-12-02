@@ -1,23 +1,174 @@
 @model StockReceipt
-@{ ViewData["Title"] = Model.Number; var cost = User.Has(Permission.ViewCost); }
-<div class="d-flex justify-content-between mb-3">
-    <div><h3 class="mb-0">@Model.Number</h3>
-        <div class="text-muted">@Model.Supplier.Name - invoice @Model.InvoiceNo - @Model.Date.ToString("yyyy-MM-dd") - posted by @Model.User.FullName @Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")
-            @if (Model.PurchaseOrder != null) { <span> - order <a asp-controller="Purchasing" asp-action="Details" asp-route-id="@Model.PurchaseOrderId">@Model.PurchaseOrder.Number</a></span> }</div></div>
-    <div class="d-flex gap-2">
-        <a class="btn btn-outline-primary" asp-action="Labels" asp-route-id="@Model.Id" asp-route-mode="unit" target="_blank">Print labels (per unit)</a>
-        <a class="btn btn-outline-primary" asp-action="Labels" asp-route-id="@Model.Id" asp-route-mode="carton" target="_blank">Print labels (per carton)</a>
-        <a class="btn btn-link" asp-action="Index">Back</a>
+@{
+    ViewData["Title"] = Model.Number;
+    var cost = User.Has(Permission.ViewCost);
+    var totalQty = Model.Lines.Sum(x => x.Quantity);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/StockIn.css" asp-append-version="true" />
+}
+
+<div class="container-fluid py-3 px-lg-4">
+
+    <!-- Page Header & Actions -->
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-start gap-3 mb-4">
+        <div>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <span class="rcpt-num-pill">@Model.Number</span>
+                <span class="badge bg-success-subtle text-success border border-success-subtle">Posted</span>
+                <span class="badge bg-white text-dark border shadow-sm font-monospace">
+                    @Model.Lines.Count line(s) &bull; @totalQty unit(s)
+                </span>
+            </div>
+            <h2 class="fw-bold text-dark mb-1">@Model.Supplier?.Name</h2>
+            <div class="text-muted small">
+                <span>Invoice <strong class="font-monospace text-dark">@Model.InvoiceNo</strong></span>
+                <span class="mx-2">&bull;</span>
+                <span>Received <span class="font-monospace">@Model.Date.ToString("yyyy-MM-dd")</span></span>
+                <span class="mx-2">&bull;</span>
+                <span>Posted by <strong>@Model.User?.FullName</strong> on <span class="font-monospace">@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</span></span>
+                @if (Model.PurchaseOrder != null)
+                {
+                    <span class="mx-2">&bull;</span>
+                    <span>
+                        Order
+                        <a class="font-monospace fw-semibold text-decoration-none"
+                           asp-controller="Purchasing"
+                           asp-action="Details"
+                           asp-route-id="@Model.PurchaseOrderId">@Model.PurchaseOrder.Number</a>
+                    </span>
+                }
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <a class="btn btn-outline-primary btn-sm px-3 py-2 fw-semibold bg-white"
+               asp-action="Labels"
+               asp-route-id="@Model.Id"
+               asp-route-mode="unit"
+               target="_blank">
+                <i class="bi bi-tag me-1"></i>Print labels (per unit)
+            </a>
+            <a class="btn btn-outline-primary btn-sm px-3 py-2 fw-semibold bg-white"
+               asp-action="Labels"
+               asp-route-id="@Model.Id"
+               asp-route-mode="carton"
+               target="_blank">
+                <i class="bi bi-tags me-1"></i>Print labels (per carton)
+            </a>
+            <a class="btn btn-outline-secondary btn-sm px-3 py-2 fw-medium" asp-action="Index">
+                <i class="bi bi-arrow-left me-1"></i>Back
+            </a>
+        </div>
     </div>
-</div>
-<p>@Model.Notes</p>
-<table class="table table-sm bg-white">
-    <thead><tr><th>SKU</th><th>Product</th><th>Location</th><th class="text-end">Qty</th>@if (cost) {<th class="money">Unit cost</th>}<th>DOT</th><th>Serials</th><th>Flags / note</th></tr></thead>
-    @foreach (var l in Model.Lines)
+
+    <!-- Optional Receipt Notes -->
+    @if (!string.IsNullOrWhiteSpace(Model.Notes))
     {
-        <tr><td><a asp-controller="Products" asp-action="Details" asp-route-id="@l.ProductId">@l.Product.Sku</a></td><td>@l.Product.Name @l.Product.SizeText</td><td>@l.Location.Name</td>
-            <td class="text-end">@l.Quantity</td>@if (cost) {<td class="money">@AppRuntime.Money(l.UnitCost)</td>}<td>@l.DotCodes</td><td>@l.Serials</td>
-            <td>@if (!string.IsNullOrEmpty(l.Flags)) { <span class="badge bg-warning text-dark">@l.Flags</span> } @l.Note</td></tr>
+        <div class="card shadow-sm rcpt-card mb-4">
+            <div class="card-body py-3 px-4 d-flex align-items-start gap-2">
+                <i class="bi bi-chat-left-text-fill text-primary mt-1"></i>
+                <div class="small text-dark">@Model.Notes</div>
+            </div>
+        </div>
     }
-</table>
-<div class="text-muted small">This receipt is final. To correct an error, post a reversing adjustment under Stock &gt; Adjustments.</div>
+
+    <!-- Receipt Lines Card -->
+    <div class="card shadow-sm rcpt-card">
+        <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+            <i class="bi bi-box-arrow-in-down text-primary"></i>
+            <h5 class="fw-bold text-dark mb-0">Received Lines</h5>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle rcpt-table mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">SKU</th>
+                        <th>Product</th>
+                        <th>Location</th>
+                        <th class="text-end">Qty</th>
+                        @if (cost)
+                        {
+                            <th class="text-end money">Unit cost</th>
+                        }
+                        <th>DOT</th>
+                        <th>Serials</th>
+                        <th class="pe-4">Flags / note</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Lines.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="@(cost ? 8 : 7)" class="text-center text-muted py-5">
+                                No lines recorded on this receipt.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var l in Model.Lines)
+                        {
+                            <tr>
+                                <td class="ps-4 text-nowrap">
+                                    <a class="rcpt-sku-link"
+                                       asp-controller="Products"
+                                       asp-action="Details"
+                                       asp-route-id="@l.ProductId">@l.Product?.Sku</a>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold text-dark">@l.Product?.Name</span>
+                                    @if (!string.IsNullOrWhiteSpace(l.Product?.SizeText))
+                                    {
+                                        <span class="font-monospace small text-muted ms-1">@l.Product.SizeText</span>
+                                    }
+                                </td>
+                                <td class="text-nowrap">
+                                    <i class="bi bi-geo-alt text-muted me-1"></i>@l.Location?.Name
+                                </td>
+                                <td class="text-end font-monospace fw-bold text-dark text-nowrap">
+                                    @l.Quantity
+                                </td>
+                                @if (cost)
+                                {
+                                    <td class="text-end font-monospace text-nowrap money">
+                                        @AppRuntime.Money(l.UnitCost)
+                                    </td>
+                                }
+                                <td class="text-nowrap">
+                                    @if (!string.IsNullOrWhiteSpace(l.DotCodes))
+                                    {
+                                        <span class="rcpt-mono-chip">@l.DotCodes</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(l.Serials))
+                                    {
+                                        <span class="font-monospace small text-dark">@l.Serials</span>
+                                    }
+                                </td>
+                                <td class="pe-4">
+                                    @if (!string.IsNullOrEmpty(l.Flags))
+                                    {
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle me-1">@l.Flags</span>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(l.Note))
+                                    {
+                                        <span class="small text-muted">@l.Note</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-footer bg-white text-muted small py-3 px-4">
+            <i class="bi bi-lock me-1"></i>This receipt is final. To correct an error, post a reversing adjustment under Stock &gt; Adjustments.
+        </div>
+    </div>
+
+</div>

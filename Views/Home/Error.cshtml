@@ -3,28 +3,9 @@
     var traceId = System.Diagnostics.Activity.Current?.Id ?? Context?.TraceIdentifier;
 }
 
-<style>
-    body {
-        background-color: #f4f6f9;
-    }
-    .error-card {
-        max-width: 540px;
-        border: 0;
-        border-top: 4px solid #dc3545;
-        border-radius: 14px;
-    }
-    .error-icon-wrap {
-        width: 64px;
-        height: 64px;
-        border-radius: 50%;
-        background-color: #fef2f2;
-        color: #dc3545;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.85rem;
-    }
-</style>
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Home.css" asp-append-version="true" />
+}
 
 <div class="container py-5">
     <div class="card shadow-sm mx-auto error-card">

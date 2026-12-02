@@ -2,28 +2,9 @@
     ViewData["Title"] = "Access denied";
 }
 
-<style>
-    body {
-        background-color: #f4f6f9;
-    }
-    .denied-card {
-        max-width: 520px;
-        border: 0;
-        border-top: 4px solid #f59e0b;
-        border-radius: 14px;
-    }
-    .denied-icon-wrap {
-        width: 64px;
-        height: 64px;
-        border-radius: 50%;
-        background-color: #fffbeb;
-        color: #d97706;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.85rem;
-    }
-</style>
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Account.css" asp-append-version="true" />
+}
 
 <div class="container py-5">
     <div class="card shadow-sm mx-auto denied-card">

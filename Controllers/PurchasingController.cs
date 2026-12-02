@@ -235,7 +235,7 @@ namespace TireInventoryManagement.Controllers
         {
             var po = await _db.PurchaseOrders.FirstOrDefaultAsync(o => o.Id == id);
             if (po == null) return NotFound();
-            if (po.Status == PoStatus.PartlyReceived && User.IsManager())
+            if (po.Status == PoStatus.PartiallyReceived && User.IsManager())
             {
                 po.Status = PoStatus.Closed;
                 _audit.Log("PurchaseOrder", po.Number, "Closed with outstanding quantities");
@@ -256,7 +256,7 @@ namespace TireInventoryManagement.Controllers
             var ids = products.Select(p => p.Id).ToList();
             var levels = await _db.StockLevels.Where(l => ids.Contains(l.ProductId)).ToListAsync();
             var open = await _db.PurchaseOrderLines
-                .Where(l => ids.Contains(l.ProductId) && _db.PurchaseOrders.Any(o => o.Id == l.PurchaseOrderId && (o.Status == PoStatus.Sent || o.Status == PoStatus.PartlyReceived))).ToListAsync();
+                .Where(l => ids.Contains(l.ProductId) && _db.PurchaseOrders.Any(o => o.Id == l.PurchaseOrderId && (o.Status == PoStatus.Sent || o.Status == PoStatus.PartiallyReceived))).ToListAsync();
             var since = AppRuntime.Now.AddDays(-90);
             var sold = (await _db.Movements.Where(m => m.Type == MovementType.Sale && m.Date >= since && ids.Contains(m.ProductId)).ToListAsync())
                 .GroupBy(m => m.ProductId).ToDictionary(g => g.Key, g => -g.Sum(m => m.Quantity));

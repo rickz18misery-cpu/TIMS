@@ -4,69 +4,9 @@
     var types = (Model.ProductTypes ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }
 
-<style>
-    .brand-icon-badge {
-        width: 42px;
-        height: 42px;
-        border-radius: 10px;
-        background-color: #eff6ff;
-        color: #2563eb;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.2rem;
-        flex-shrink: 0;
-    }
-    .type-pill-check {
-        background-color: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        padding: 0.45rem 0.85rem;
-        margin-right: 0 !important;
-    }
-    .validation-summary-valid {
-        display: none;
-    }
-    .validation-summary-errors ul {
-        margin-bottom: 0;
-        padding-left: 1.2rem;
-    }
-
-    /* Full-width layout inside modal pop-up */
-    .modal .brand-shell {
-        width: 100%;
-        padding: 0.25rem 0.5rem 0.5rem;
-    }
-    .modal .brand-card {
-        border: 0;
-        box-shadow: none !important;
-        background: transparent;
-    }
-    .modal .brand-card-body {
-        padding: 0 !important;
-    }
-    .modal .brand-back-btn {
-        display: none;
-    }
-
-    /* Standalone full-page fallback if opened outside modal */
-    body:not(.modal-open) {
-        background-color: #f4f6f9;
-    }
-    body:not(.modal-open) .brand-shell {
-        max-width: 780px;
-        margin: 1.5rem auto;
-        padding: 0 1rem;
-    }
-    body:not(.modal-open) .brand-card {
-        border: 0;
-        border-top: 4px solid #2563eb;
-        border-radius: 14px;
-    }
-    body:not(.modal-open) .brand-card-body {
-        padding: 2rem;
-    }
-</style>
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Brands.css" asp-append-version="true" />
+}
 
 <div class="brand-shell">
 
@@ -94,4 +34,90 @@
                 {
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small mb-3"></div>
                 }
-                <input type="hidden"
+                <input type="hidden" asp-for="Id" />
+
+                <!-- Identity & Supplier -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label fw-semibold small text-dark">Name <span class="text-danger">*</span></label>
+                        <input asp-for="Name" class="form-control" maxlength="100" placeholder="e.g. Michelin, Bridgestone" autofocus />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="PreferredSupplierId" class="form-label fw-semibold small text-dark">Preferred supplier</label>
+                        <select asp-for="PreferredSupplierId" asp-items="(SelectList)ViewBag.Suppliers" class="form-select">
+                            <option value="">-</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Product Types -->
+                <div class="mb-4 pb-3 border-bottom">
+                    <label class="form-label fw-semibold small text-dark d-block mb-2">Product types</label>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var t in new[] { "Tire", "Wheel", "Part", "Service" })
+                        {
+                            var inputId = $"type_{t.ToLowerInvariant()}";
+                            <div class="form-check type-pill-check">
+                                <input id="@inputId"
+                                       class="form-check-input"
+                                       type="checkbox"
+                                       name="types"
+                                       value="@t"
+                                       checked="@types.Contains(t)" />
+                                <label class="form-check-label fw-medium small" for="@inputId">@t</label>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Default Margins & Warranty -->
+                <div class="row g-3 mb-4 pb-3 border-bottom">
+                    <div class="col-6 col-md-3">
+                        <label asp-for="MarginTire" class="form-label fw-semibold small text-dark">Margin % tire</label>
+                        <div class="input-group">
+                            <input asp-for="MarginTire" type="number" step="0.1" class="form-control font-monospace" />
+                            <span class="input-group-text bg-light text-muted">%</span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label asp-for="MarginWheel" class="form-label fw-semibold small text-dark">Margin % wheel</label>
+                        <div class="input-group">
+                            <input asp-for="MarginWheel" type="number" step="0.1" class="form-control font-monospace" />
+                            <span class="input-group-text bg-light text-muted">%</span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label asp-for="MarginPart" class="form-label fw-semibold small text-dark">Margin % part</label>
+                        <div class="input-group">
+                            <input asp-for="MarginPart" type="number" step="0.1" class="form-control font-monospace" />
+                            <span class="input-group-text bg-light text-muted">%</span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label asp-for="DefaultWarrantyMonths" class="form-label fw-semibold small text-dark">Warranty months</label>
+                        <div class="input-group">
+                            <input asp-for="DefaultWarrantyMonths" type="number" class="form-control font-monospace" />
+                            <span class="input-group-text bg-light text-muted">mos</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Status & Actions -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div class="form-check form-switch mb-0">
+                        <input asp-for="IsActive" class="form-check-input" role="switch" />
+                        <label asp-for="IsActive" class="form-check-label fw-semibold small">Active</label>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <a class="btn btn-outline-secondary px-3" asp-action="Index" data-bs-dismiss="modal">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4 fw-semibold shadow-sm">
+                            <i class="bi bi-check2 me-1"></i>Save
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>

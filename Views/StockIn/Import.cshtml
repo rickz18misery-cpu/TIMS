@@ -1,10 +1,74 @@
-@{ ViewData["Title"] = "CSV import"; }
-<h3>CSV import</h3>
-<p>Upload a CSV with these columns: <code>Sku, Quantity, UnitCost, Supplier, Location, ReceivingDate, InvoiceNo, DotCode, Serials, Notes</code>.
-Rows are validated with the same rules as manual entry. You will see a preview before anything is posted.
-Rows with the same supplier, invoice and date are posted as one stock-in. Several DOT codes can be given as <code>WWYY:qty;WWYY:qty</code>.</p>
-<p><a asp-action="Template">Download template</a></p>
-<form asp-action="Preview" method="post" enctype="multipart/form-data" class="col-md-6">
-    <div class="mb-3"><input type="file" name="file" accept=".csv,text/csv" class="form-control" /></div>
-    <button class="btn btn-primary">Preview</button>
-</form>
+@{
+    ViewData["Title"] = "CSV import";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/StockIn.css" asp-append-version="true" />
+}
+
+<div class="container-fluid py-3 px-lg-4 csv-shell">
+    <div class="row justify-content-center mx-0">
+        <div class="col-xl-7 col-lg-8 col-md-10 csv-col">
+
+            <!-- Page Header -->
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="csv-badge">
+                        <i class="bi bi-filetype-csv"></i>
+                    </div>
+                    <div>
+                        <h2 class="fw-bold text-dark mb-0">CSV import</h2>
+                        <p class="text-muted small mb-0">Upload a batch CSV to preview and post stock-ins safely</p>
+                    </div>
+                </div>
+
+                <a class="btn btn-outline-primary btn-sm px-3 py-2 fw-semibold bg-white align-self-start align-self-sm-center"
+                   asp-action="Template">
+                    <i class="bi bi-download me-1"></i>Download template
+                </a>
+            </div>
+
+            <!-- Import & Instructions Card -->
+            <div class="card shadow-sm csv-card">
+                <div class="card-body p-4 p-md-5 csv-card-body">
+
+                    <div class="csv-spec-box mb-4">
+                        <div class="fw-semibold small text-dark">
+                            <i class="bi bi-table text-primary me-1"></i>Required CSV columns
+                        </div>
+                        <code class="csv-cols-code">Sku, Quantity, UnitCost, Supplier, Location, ReceivingDate, InvoiceNo, DotCode, Serials, Notes</code>
+                        <ul class="text-muted small mt-3 mb-0 ps-3">
+                            <li class="mb-1">Rows are validated with the same rules as manual entry. You will see a preview before anything is posted.</li>
+                            <li class="mb-1">Rows with the same supplier, invoice and date are posted as one stock-in.</li>
+                            <li>Several DOT codes can be given as <code class="font-monospace">WWYY:qty;WWYY:qty</code>.</li>
+                        </ul>
+                    </div>
+
+                    <form asp-action="Preview" method="post" enctype="multipart/form-data">
+                        <div class="mb-4">
+                            <label for="csvFile" class="form-label fw-semibold small text-dark">
+                                CSV file <span class="text-danger">*</span>
+                            </label>
+                            <input id="csvFile"
+                                   type="file"
+                                   name="file"
+                                   accept=".csv,text/csv"
+                                   class="form-control font-monospace"
+                                   required />
+                            <div class="form-text small">Accepted formats: <span class="font-monospace">.csv</span> / <span class="font-monospace">text/csv</span></div>
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-end gap-2 pt-3 border-top">
+                            <a class="btn btn-outline-secondary px-3" data-bs-dismiss="modal">Cancel</a>
+                            <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold shadow-sm">
+                                <i class="bi bi-eye me-1"></i>Preview
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

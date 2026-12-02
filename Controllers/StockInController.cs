@@ -120,7 +120,7 @@ namespace TireInventoryManagement.Controllers
         {
             var po = await _db.PurchaseOrders.Include(o => o.Lines).FirstOrDefaultAsync(o => o.Id == id);
             if (po == null) return NotFound();
-            if (po.Status != PoStatus.Sent && po.Status != PoStatus.PartlyReceived) { Fail("This order cannot be received."); return RedirectToAction("Details", "Purchasing", new { id }); }
+            if (po.Status != PoStatus.Sent && po.Status != PoStatus.PartiallyReceived) { Fail("This order cannot be received."); return RedirectToAction("Details", "Purchasing", new { id }); }
             var loc = (await _db.Locations.Where(l => l.IsActive).OrderBy(l => l.Id).FirstAsync()).Id;
             var input = new ReceiveInput { SupplierId = po.SupplierId, PurchaseOrderId = id, Date = AppRuntime.Today };
             foreach (var l in po.Lines.Where(x => x.Outstanding > 0))

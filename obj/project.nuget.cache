@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "FRCzZb166EdOcAETf50bGWeHeFuEYDcUOQQMQhQ3lpY1gyu955Dio7q2cCoijjh1NVJd2FN4JFvSHf/J6mv3TQ==",
+  "dgSpecHash": "vHWDEdU1scUY80kQ+1BAJ/wQOQPmeQA2QmRm36pK+bXxhWcFBLO92dupdsFWAY9g+HaDG7SHZdKIvRuBXlsKNQ==",
   "success": true,
-  "projectFilePath": "C:\\Users\\pamo\\Source\\Repos\\TIMS\\TireInventoryManagement.csproj",
+  "projectFilePath": "C:\\Users\\pamo\\source\\repos\\TIMS\\TireInventoryManagement.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\pamo\\.nuget\\packages\\microsoft.data.sqlite.core\\5.0.17\\microsoft.data.sqlite.core.5.0.17.nupkg.sha512",
     "C:\\Users\\pamo\\.nuget\\packages\\microsoft.dotnet.platformabstractions\\3.1.6\\microsoft.dotnet.platformabstractions.3.1.6.nupkg.sha512",

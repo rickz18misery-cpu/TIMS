@@ -1,17 +1,135 @@
 @using TireInventoryManagement.Services
-@{ ViewData["Title"] = "New adjustment"; }
-<h3>New stock adjustment</h3>
-<p class="text-muted">Use a negative quantity to remove stock. Adjustments above the approval value need a manager. Receipts are never edited; errors are fixed with an adjustment.</p>
-<form asp-action="NewAdjustment" method="post" class="col-lg-6">
-    <div asp-validation-summary="All" class="alert alert-danger"></div>
-    <div class="mb-3"><label class="form-label">SKU or barcode *</label><input name="sku" value="@ViewBag.Sku" class="form-control" /></div>
-    <div class="row g-3 mb-3">
-        <div class="col-md-4"><label class="form-label">Location *</label><select name="locationId" asp-items="(SelectList)ViewBag.Locations" class="form-select"></select></div>
-        <div class="col-md-4"><label class="form-label">Quantity change *</label><input name="change" type="number" value="@ViewBag.Change" class="form-control" /></div>
-        <div class="col-md-4"><label class="form-label">Reason *</label>
-            <select name="reason" class="form-select">@foreach (var r in StockService.ReasonCodes) { <option value="@r" selected="@(r == (string)ViewBag.Reason)">@r</option> }</select></div>
+@{
+    ViewData["Title"] = "New adjustment";
+    var skuVal = ViewBag.Sku as string;
+    var changeVal = ViewBag.Change?.ToString();
+    var reasonVal = ViewBag.Reason as string;
+    var noteVal = ViewBag.Note as string;
+    var serialsVal = ViewBag.Serials as string;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Stock.css" asp-append-version="true" />
+}
+
+<div class="container-fluid py-3 px-lg-4 adj-new-shell">
+    <div class="row justify-content-center mx-0">
+        <div class="col-xl-7 col-lg-8 col-md-10 adj-new-col">
+
+            <!-- Page Header -->
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="adj-new-badge">
+                    <i class="bi bi-sliders"></i>
+                </div>
+                <div>
+                    <h2 class="fw-bold text-dark mb-0">New stock adjustment</h2>
+                    <p class="text-muted small mb-0">Post stock corrections, reason codes, audit notes, and serialized units</p>
+                </div>
+            </div>
+
+            <!-- Adjustment Form Card -->
+            <div class="card shadow-sm adj-new-card">
+                <div class="card-body p-4 p-md-5 adj-new-card-body">
+
+                    <div class="adj-policy-box small text-muted mb-4">
+                        <i class="bi bi-info-circle-fill text-primary me-1"></i>
+                        Use a negative quantity to remove stock. Adjustments above the approval value need a manager. Receipts are never edited; errors are fixed with an adjustment.
+                    </div>
+
+                    <form asp-action="NewAdjustment" method="post">
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div asp-validation-summary="All" class="alert alert-danger py-2 px-3 small mb-4"></div>
+                        }
+
+                        <div class="mb-3">
+                            <label for="adjSku" class="form-label fw-semibold small text-dark">
+                                SKU or barcode <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted"><i class="bi bi-upc-scan"></i></span>
+                                <input id="adjSku"
+                                       name="sku"
+                                       value="@skuVal"
+                                       class="form-control font-monospace"
+                                       placeholder="Scan or enter SKU / barcode"
+                                       autofocus
+                                       required />
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label for="adjLocation" class="form-label fw-semibold small text-dark">
+                                    Location <span class="text-danger">*</span>
+                                </label>
+                                <select id="adjLocation"
+                                        name="locationId"
+                                        asp-items="(SelectList)ViewBag.Locations"
+                                        class="form-select"></select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="adjChange" class="form-label fw-semibold small text-dark">
+                                    Quantity change <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted"><i class="bi bi-plus-slash-minus"></i></span>
+                                    <input id="adjChange"
+                                           name="change"
+                                           type="number"
+                                           value="@changeVal"
+                                           class="form-control font-monospace"
+                                           placeholder="e.g. -2 or +4"
+                                           required />
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="adjReason" class="form-label fw-semibold small text-dark">
+                                    Reason <span class="text-danger">*</span>
+                                </label>
+                                <select id="adjReason" name="reason" class="form-select">
+                                    @foreach (var r in StockService.ReasonCodes)
+                                    {
+                                        <option value="@r" selected="@(r == reasonVal)">@r</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="adjNote" class="form-label fw-semibold small text-dark">Note</label>
+                            <input id="adjNote"
+                                   name="note"
+                                   value="@noteVal"
+                                   class="form-control"
+                                   maxlength="250"
+                                   placeholder="Optional audit note or discrepancy details" />
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="adjSerials" class="form-label fw-semibold small text-dark">
+                                Serial numbers <span class="text-muted fw-normal">(serialized items only)</span>
+                            </label>
+                            <textarea id="adjSerials"
+                                      name="serials"
+                                      class="form-control font-monospace small"
+                                      rows="2"
+                                      placeholder="One serial number per line or comma-separated">@serialsVal</textarea>
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-end gap-2 pt-3 border-top">
+                            <a class="btn btn-outline-secondary px-3" asp-action="Adjustments" data-bs-dismiss="modal">Cancel</a>
+                            <button type="submit" class="btn btn-primary px-4 fw-semibold shadow-sm">
+                                <i class="bi bi-check2-circle me-1"></i>Submit
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
     </div>
-    <div class="mb-3"><label class="form-label">Note</label><input name="note" value="@ViewBag.Note" class="form-control" maxlength="250" /></div>
-    <div class="mb-3"><label class="form-label">Serial numbers (serialized items only)</label><textarea name="serials" class="form-control" rows="2">@ViewBag.Serials</textarea></div>
-    <button class="btn btn-primary">Submit</button> <a class="btn btn-link" asp-action="Adjustments">Cancel</a>
-</form>
+</div>

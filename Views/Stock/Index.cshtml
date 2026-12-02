@@ -1,38 +1,212 @@
 @model List<StockRow>
 @using TireInventoryManagement.Controllers
-@{ ViewData["Title"] = "Stock view"; var locs = (List<Location>)ViewBag.Locs; }
-<h3>Stock view</h3>
-<form method="get" class="row g-2 mb-3">
-    <div class="col-md-3"><input name="q" value="@ViewBag.Q" class="form-control" placeholder="SKU, name, brand or barcode" /></div>
-    <div class="col-md-2"><select name="locationId" asp-items="(SelectList)ViewBag.Locations" class="form-select"><option value="">All locations</option></select></div>
-    <div class="col-md-2"><select name="type" class="form-select">
-        <option value="">All types</option>
-        @foreach (var t in new[] { ProductType.Tire, ProductType.Wheel, ProductType.Part })
-        {
-            <option value="@t" selected="@(Context.Request.Query["type"] == t.ToString())">@t</option>
-        }
-    </select></div>
-    <div class="col-md-3 pt-2">
-        <label class="me-2"><input type="checkbox" name="lowOnly" value="true" checked="@((bool)ViewBag.LowOnly)" /> Low stock only</label>
-        <label><input type="checkbox" name="hideZero" value="true" checked="@((bool)ViewBag.HideZero)" /> Hide zero stock</label>
+@{
+    ViewData["Title"] = "Stock view";
+    var locs = ViewBag.Locs as List<Location> ?? new List<Location>();
+    var qVal = ViewBag.Q as string;
+    var lowOnly = (bool)(ViewBag.LowOnly ?? false);
+    var hideZero = (bool)(ViewBag.HideZero ?? false);
+    var typeVal = Context.Request.Query["type"].ToString();
+    var hasFilter = !string.IsNullOrWhiteSpace(qVal)
+                    || !string.IsNullOrWhiteSpace(Context.Request.Query["locationId"])
+                    || !string.IsNullOrWhiteSpace(typeVal)
+                    || lowOnly
+                    || hideZero;
+    var lowCount = Model.Count(r => r.Product.ReorderPoint > 0 && (r.OnHand - r.Reserved) <= r.Product.ReorderPoint);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Stock.css" asp-append-version="true" />
+}
+
+<div class="container-fluid py-3 px-lg-4">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">
+                <i class="bi bi-boxes text-primary me-2"></i>Stock view
+            </h2>
+            <p class="text-muted small mb-0">Monitor real-time on-hand, reserved, and available quantities across locations and DOT batches</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2 align-self-start align-self-sm-center">
+            @if (lowCount > 0)
+            {
+                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i>@lowCount low stock
+                </span>
+            }
+            <span class="badge bg-white text-dark border shadow-sm px-3 py-2">
+                @Model.Count SKU(s)
+            </span>
+        </div>
     </div>
-    <div class="col-md-2"><button class="btn btn-outline-secondary">Filter</button></div>
-</form>
-<table class="table table-sm table-striped bg-white">
-    <thead><tr><th>SKU</th><th>Product</th><th>Location</th><th class="text-end">On hand</th><th class="text-end">Reserved</th><th class="text-end">Available</th><th>DOT (oldest first)</th><th>Reorder point</th></tr></thead>
-    <tbody>
-    @foreach (var r in Model)
-    {
-        var low = r.Product.ReorderPoint > 0 && r.OnHand - r.Reserved <= r.Product.ReorderPoint;
-        <tr class="@(low ? "table-warning" : "")">
-            <td><a data-modal="view" asp-controller="Products" asp-action="Details" asp-route-id="@r.Product.Id">@r.Product.Sku</a></td>
-            <td>@r.Product.Brand.Name @r.Product.Name @r.Product.SizeText</td>
-            <td>@foreach (var l in r.Levels) { <div>@l.Location.Name: @l.OnHand / @l.Reserved / @(l.OnHand - l.Reserved)</div> }</td>
-            <td class="text-end">@r.OnHand</td><td class="text-end">@r.Reserved</td><td class="text-end fw-bold">@(r.OnHand - r.Reserved)</td>
-            <td>@foreach (var d in r.Dots) { <span class="badge bg-light text-dark border">@d.DotCode x @d.Quantity</span> }</td>
-            <td>@(r.Product.ReorderPoint > 0 ? r.Product.ReorderPoint.ToString() : "")</td>
-        </tr>
-    }
-    </tbody>
-</table>
-<div class="text-muted small">Location column shows on hand / reserved / available. Reserved stock is held by open quotes.</div>
+
+    <!-- Filter Toolbar Card -->
+    <div class="card shadow-sm stk-card mb-4">
+        <div class="card-body p-3 p-md-4">
+            <form method="get">
+                <div class="row g-2 g-md-3 align-items-center">
+                    <div class="col-md-4 col-lg-3">
+                        <label class="visually-hidden" for="stkQ">SKU, name, brand or barcode</label>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-light text-muted"><i class="bi bi-search"></i></span>
+                            <input id="stkQ"
+                                   name="q"
+                                   value="@qVal"
+                                   class="form-control"
+                                   placeholder="SKU, name, brand or barcode" />
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-md-3 col-lg-2">
+                        <label class="visually-hidden" for="stkLocation">Location</label>
+                        <select id="stkLocation"
+                                name="locationId"
+                                asp-items="(SelectList)ViewBag.Locations"
+                                class="form-select form-select-sm">
+                            <option value="">All locations</option>
+                        </select>
+                    </div>
+
+                    <div class="col-sm-6 col-md-3 col-lg-2">
+                        <label class="visually-hidden" for="stkType">Type</label>
+                        <select id="stkType" name="type" class="form-select form-select-sm">
+                            <option value="">All types</option>
+                            @foreach (var t in new[] { ProductType.Tire, ProductType.Wheel, ProductType.Part })
+                            {
+                                <option value="@t" selected="@(typeVal == t.ToString())">@t</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-7 col-lg-3">
+                        <div class="stk-switch-box d-flex flex-wrap align-items-center gap-3">
+                            <div class="form-check form-switch mb-0">
+                                <input id="stkLowOnly"
+                                       class="form-check-input"
+                                       type="checkbox"
+                                       role="switch"
+                                       name="lowOnly"
+                                       value="true"
+                                       checked="@lowOnly" />
+                                <label class="form-check-label small fw-medium" for="stkLowOnly">Low stock only</label>
+                            </div>
+                            <div class="form-check form-switch mb-0">
+                                <input id="stkHideZero"
+                                       class="form-check-input"
+                                       type="checkbox"
+                                       role="switch"
+                                       name="hideZero"
+                                       value="true"
+                                       checked="@hideZero" />
+                                <label class="form-check-label small fw-medium" for="stkHideZero">Hide zero stock</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-5 col-lg-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm px-3 fw-semibold shadow-sm flex-grow-1">
+                            <i class="bi bi-funnel me-1"></i>Filter
+                        </button>
+                        @if (hasFilter)
+                        {
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-sm" title="Reset filters">
+                                <i class="bi bi-x-lg"></i>
+                            </a>
+                        }
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Stock Table Card -->
+    <div class="card shadow-sm stk-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle stk-table mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">SKU</th>
+                        <th>Product</th>
+                        <th>Location</th>
+                        <th class="text-end">On hand</th>
+                        <th class="text-end">Reserved</th>
+                        <th class="text-end">Available</th>
+                        <th>DOT (oldest first)</th>
+                        <th class="text-end pe-4">Reorder point</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-5">
+                                <i class="bi bi-box-seam fs-2 d-block mb-2"></i>
+                                No stock rows match the current filter.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var r in Model)
+                        {
+                            var avail = r.OnHand - r.Reserved;
+                            var low = r.Product.ReorderPoint > 0 && avail <= r.Product.ReorderPoint;
+
+                            <tr class="@(low ? "table-warning" : "")">
+                                <td class="ps-4 text-nowrap">
+                                    <a class="stk-sku-link"
+                                       data-modal="view"
+                                       asp-controller="Products"
+                                       asp-action="Details"
+                                       asp-route-id="@r.Product.Id">@r.Product.Sku</a>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold text-dark">@r.Product.Brand?.Name @r.Product.Name</span>
+                                    @if (!string.IsNullOrWhiteSpace(r.Product.SizeText))
+                                    {
+                                        <span class="font-monospace small text-muted ms-1">@r.Product.SizeText</span>
+                                    }
+                                </td>
+                                <td class="stk-loc-line text-nowrap">
+                                    @foreach (var l in r.Levels)
+                                    {
+                                        <div>
+                                            <span class="fw-medium text-dark">@l.Location?.Name:</span>
+                                            <span>@l.OnHand / @l.Reserved / <strong>@(l.OnHand - l.Reserved)</strong></span>
+                                        </div>
+                                    }
+                                </td>
+                                <td class="text-end font-monospace text-nowrap">@r.OnHand</td>
+                                <td class="text-end font-monospace text-muted text-nowrap">@r.Reserved</td>
+                                <td class="text-end font-monospace text-nowrap">
+                                    <span class="badge @(avail <= 0 ? "bg-danger-subtle text-danger border border-danger-subtle" : (low ? "bg-warning-subtle text-warning-emphasis border border-warning-subtle" : "bg-success-subtle text-success border border-success-subtle"))">
+                                        @avail
+                                    </span>
+                                </td>
+                                <td>
+                                    @foreach (var d in r.Dots)
+                                    {
+                                        <span class="stk-dot-chip">@d.DotCode x @d.Quantity</span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4 font-monospace small text-nowrap">
+                                    @if (r.Product.ReorderPoint > 0)
+                                    {
+                                        <span class="badge bg-light text-dark border">@r.Product.ReorderPoint</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-footer bg-white text-muted small py-3 px-4">
+            <i class="bi bi-info-circle me-1"></i>Location column shows on hand / reserved / available. Reserved stock is held by open quotes.
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,409 @@
+/* ---- Details ---- */
+body {
+    background-color: #f4f6f9;
+}
+
+.rcpt-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.rcpt-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.rcpt-num-pill {
+    font-family: var(--bs-font-monospace);
+    background-color: #0f172a;
+    color: #ffffff;
+    padding: 0.22rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.rcpt-sku-link {
+    font-family: var(--bs-font-monospace);
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 0.15rem 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.rcpt-sku-link:hover {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.rcpt-mono-chip {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.76rem;
+    background-color: #f8fafc;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 0.14rem 0.45rem;
+    display: inline-block;
+}
+
+/* ---- Entry ---- */
+.rcv-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.rcv-top-card {
+    border: 0;
+    border-top: 4px solid #2563eb;
+    border-radius: 14px;
+}
+
+.rcv-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background-color: #eff6ff;
+    color: #2563eb;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.rcv-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.rcv-po-pill {
+    font-family: var(--bs-font-monospace);
+    background-color: #0f172a;
+    color: #ffffff;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.rcv-accept-box {
+    background-color: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+}
+
+/* ---- Import ---- */
+.csv-card {
+    border: 0;
+    border-top: 4px solid #2563eb;
+    border-radius: 14px;
+}
+
+.csv-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background-color: #eff6ff;
+    color: #2563eb;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.csv-spec-box {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+}
+
+.csv-cols-code {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.8rem;
+    background-color: #ffffff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 0.35rem 0.6rem;
+    display: block;
+    margin-top: 0.35rem;
+    word-break: break-word;
+}
+
+/* Full-width layout inside modal pop-up */
+.modal .csv-shell {
+    width: 100%;
+    max-width: 100%;
+    padding: 0.25rem 0.35rem;
+}
+
+.modal .csv-col {
+    flex: 0 0 100%;
+    max-width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.modal .csv-card {
+    border: 0;
+    box-shadow: none !important;
+    background: transparent;
+}
+
+.modal .csv-card-body {
+    padding: 0.25rem !important;
+}
+
+/* Standalone full-page styling */
+body:not(.modal-open) {
+    background-color: #f4f6f9;
+}
+
+/* ---- Index ---- */
+.rcpts-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.rcpts-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.rcpts-num-link {
+    font-family: var(--bs-font-monospace);
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 0.18rem 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.rcpts-num-link:hover {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.rcpts-inv-pill {
+    font-family: var(--bs-font-monospace);
+    background-color: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 0.14rem 0.45rem;
+    font-size: 0.76rem;
+    display: inline-block;
+}
+
+/* ---- Labels ---- */
+.lbl-toolbar-card {
+    border: 0;
+    border-top: 4px solid #2563eb;
+    border-radius: 14px;
+}
+
+.lbl-preview-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.lbl-num-pill {
+    font-family: var(--bs-font-monospace);
+    background-color: #0f172a;
+    color: #ffffff;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.label-sheet {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: flex-start;
+}
+
+.label {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 0.65rem 0.75rem;
+    min-width: 215px;
+    max-width: 260px;
+    box-sizing: border-box;
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+.lbl-title {
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: #0f172a;
+    line-height: 1.25;
+    margin-bottom: 0.2rem;
+}
+
+.lbl-meta {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.76rem;
+    color: #334155;
+    line-height: 1.35;
+}
+
+.lbl-barcode-box {
+    margin: 0.35rem 0 0.15rem;
+    text-align: center;
+}
+
+.lbl-barcode-box svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+.lbl-barcode-text {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    color: #0f172a;
+    text-align: center;
+    margin-bottom: 0.25rem;
+}
+
+.lbl-price {
+    font-family: var(--bs-font-monospace);
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: #0f172a;
+    border-top: 1px dashed #cbd5e1;
+    padding-top: 0.25rem;
+    margin-top: 0.2rem;
+}
+
+@media print {
+    body {
+        background-color: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .d-print-none {
+        display: none !important;
+    }
+    .lbl-sheet-container {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+    }
+    .lbl-preview-card {
+        box-shadow: none !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+    }
+    .lbl-preview-body {
+        padding: 0 !important;
+    }
+    .label-sheet {
+        gap: 0.35rem;
+    }
+    .label {
+        box-shadow: none !important;
+        border: 1px solid #000000;
+        border-radius: 4px;
+    }
+}
+
+/* ---- Preview ---- */
+.imp-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.imp-action-card {
+    border: 0;
+    border-top: 4px solid #2563eb;
+    border-radius: 14px;
+}
+
+.imp-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background-color: #eff6ff;
+    color: #2563eb;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.imp-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.imp-sku-pill {
+    font-family: var(--bs-font-monospace);
+    background-color: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 0.14rem 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.imp-mono-chip {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.76rem;
+    background-color: #f8fafc;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 0.12rem 0.45rem;
+    display: inline-block;
+}
+
+.imp-warn-box {
+    background-color: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+}

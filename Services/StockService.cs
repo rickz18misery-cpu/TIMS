@@ -274,7 +274,7 @@ namespace TireInventoryManagement.Services
             return await PostingGate.Run(async () =>
             {
                 var levels = await _db.StockLevels.Include(l => l.Product)
-                    .Where(l => l.LocationId == locationId && l.Product.IsStocked && !l.Product.IsSerialized).ToListAsync();
+                    .Where(l => l.LocationId == locationId && l.Product.Type != ProductType.Service && l.Product.Type != ProductType.Bundle && !l.Product.IsSerialized).ToListAsync();
                 var productIds = new List<int>();
 
                 if (scope == "type" && Enum.TryParse<ProductType>(scopeValue, out var type))
@@ -284,7 +284,7 @@ namespace TireInventoryManagement.Services
                 else if (scope == "skus")
                 {
                     var skus = SerialText.Parse(scopeValue);
-                    productIds = await _db.Products.Where(p => skus.Contains(p.Sku) && p.IsStocked && !p.IsSerialized).Select(p => p.Id).ToListAsync();
+                    productIds = await _db.Products.Where(p => skus.Contains(p.Sku) && p.Type != ProductType.Service && p.Type != ProductType.Bundle && !p.IsSerialized).Select(p => p.Id).ToListAsync();
                 }
                 else if (scope == "suggested")
                 {

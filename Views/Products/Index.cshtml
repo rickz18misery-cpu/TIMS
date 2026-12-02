@@ -4,67 +4,303 @@
     ViewData["Title"] = "Products";
     var f = (ProductSearch)ViewBag.Filter;
     var showCost = User.Has(Permission.ViewCost);
+    var canEdit = User.Has(Permission.EditCatalog);
+    var hasFilter = !string.IsNullOrWhiteSpace(f.Q)
+                    || f.Type.HasValue
+                    || f.BrandId.HasValue
+                    || !string.IsNullOrWhiteSpace(f.Size)
+                    || f.Season.HasValue
+                    || f.Diameter.HasValue
+                    || !string.IsNullOrWhiteSpace(f.Pcd)
+                    || f.MinPrice.HasValue
+                    || f.MaxPrice.HasValue
+                    || f.InStockOnly
+                    || f.ShowInactive;
 }
-<div class="d-flex justify-content-between mb-2">
-    <h3>Catalog</h3>
-    @if (User.Has(Permission.EditCatalog))
-    {
-        <div class="btn-group">
-            <a class="btn btn-primary" asp-action="Create" asp-route-type="Tire">New tire</a>
-            <a class="btn btn-outline-primary" asp-action="Create" asp-route-type="Wheel">New wheel</a>
-            <a class="btn btn-outline-primary" asp-action="Create" asp-route-type="Part">New part</a>
-            <a class="btn btn-outline-primary" asp-action="Create" asp-route-type="Service">New service</a>
-            <a class="btn btn-outline-primary" asp-action="Create" asp-route-type="Bundle">New bundle</a>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Products.css" asp-append-version="true" />
+}
+
+<div class="container-fluid py-3 px-lg-4">
+
+    <!-- Page Header & New Item Actions -->
+    <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <h2 class="fw-bold text-dark mb-0">
+                    <i class="bi bi-grid-3x3-gap-fill text-primary me-2"></i>Catalog
+                </h2>
+                <span class="badge bg-white text-dark border shadow-sm px-3 py-2">
+                    @Model.Count item(s)
+                </span>
+            </div>
+            <p class="text-muted small mb-0">Browse tires, wheels, parts, services, and bundles with real-time stock by location</p>
         </div>
-    }
-</div>
-<form method="get" class="card card-body mb-3">
-    <div class="row g-2">
-        <div class="col-md-4"><input name="q" value="@f.Q" class="form-control" placeholder="SKU, barcode, part number or text" autofocus /></div>
-        <div class="col-md-2">
-            <select name="type" class="form-select">
-                <option value="">All types</option>
-                @foreach (var t in Enum.GetValues<ProductType>()) { <option value="@t" selected="@(f.Type == t)">@t</option> }
-            </select>
-        </div>
-        <div class="col-md-2"><select name="brandId" class="form-select" asp-items="(SelectList)ViewBag.Brands"><option value="">All brands</option></select></div>
-        <div class="col-md-2"><input name="size" value="@f.Size" class="form-control" placeholder="Tire size 205/55R16" /></div>
-        <div class="col-md-2">
-            <select name="season" class="form-select">
-                <option value="">Any season</option>
-                @foreach (var s in Enum.GetValues<Season>()) { <option value="@s" selected="@(f.Season == s)">@s</option> }
-            </select>
-        </div>
-        <div class="col-md-2"><input name="diameter" value="@f.Diameter" type="number" step="any" class="form-control" placeholder="Wheel diameter" /></div>
-        <div class="col-md-2"><input name="pcd" value="@f.Pcd" class="form-control" placeholder="PCD 5x112" /></div>
-        <div class="col-md-2"><input name="minPrice" value="@f.MinPrice" type="number" step="any" class="form-control" placeholder="Min price" /></div>
-        <div class="col-md-2"><input name="maxPrice" value="@f.MaxPrice" type="number" step="any" class="form-control" placeholder="Max price" /></div>
-        <div class="col-md-2 d-flex align-items-center gap-3">
-            <div class="form-check"><input class="form-check-input" type="checkbox" name="inStockOnly" value="true" checked="@f.InStockOnly" id="iso" /><label class="form-check-label" for="iso">In stock</label></div>
-            <div class="form-check"><input class="form-check-input" type="checkbox" name="showInactive" value="true" checked="@f.ShowInactive" id="si" /><label class="form-check-label" for="si">Inactive</label></div>
-        </div>
-        <div class="col-md-12"><button class="btn btn-primary">Search</button> <a class="btn btn-link" asp-action="Index">Clear</a></div>
+
+        @if (canEdit)
+        {
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-primary btn-sm px-3 py-2 fw-semibold shadow-sm" data-modal asp-action="Create" asp-route-type="Tire">
+                    <i class="bi bi-plus-lg me-1"></i>New tire
+                </a>
+                <a class="btn btn-outline-primary btn-sm px-3 py-2 fw-medium bg-white" data-modal asp-action="Create" asp-route-type="Wheel">
+                    New wheel
+                </a>
+                <a class="btn btn-outline-primary btn-sm px-3 py-2 fw-medium bg-white" data-modal asp-action="Create" asp-route-type="Part">
+                    New part
+                </a>
+                <a class="btn btn-outline-primary btn-sm px-3 py-2 fw-medium bg-white" data-modal asp-action="Create" asp-route-type="Service">
+                    New service
+                </a>
+                <a class="btn btn-outline-primary btn-sm px-3 py-2 fw-medium bg-white" data-modal asp-action="Create" asp-route-type="Bundle">
+                    New bundle
+                </a>
+            </div>
+        }
     </div>
-</form>
-<table class="table table-sm table-striped bg-white">
-    <thead><tr><th>SKU</th><th>Type</th><th>Brand</th><th>Name</th><th>Size / spec</th><th class="money">Price</th>@if (showCost) {<th class="money">Cost</th>}<th>Available by location</th><th></th></tr></thead>
-    <tbody>
-    @foreach (var r in Model)
-    {
-        var p = r.Product;
-        <tr class="@(p.IsActive ? "" : "text-muted")">
-            <td><a data-modal="view" asp-action="Details" asp-route-id="@p.Id">@p.Sku</a></td>
-            <td>@p.Type</td><td>@p.Brand.Name</td><td>@p.Name</td><td>@p.SizeText @p.Season</td>
-            <td class="money">@AppRuntime.Money(p.RetailPrice)</td>
-            @if (showCost) {<td class="money">@AppRuntime.Money(p.Cost)</td>}
-            <td>
-                @if (!p.IsStocked) { <span class="text-muted">n/a</span> }
-                else if (!r.Levels.Any(l => l.OnHand != 0)) { <span class="badge bg-danger">Out of stock</span> }
-                else { foreach (var l in r.Levels.Where(l => l.OnHand != 0)) { <span class="badge bg-secondary">@l.Location.Name: @(l.OnHand - l.Reserved)</span> } }
-            </td>
-            <td>@if (!p.IsActive) { <span class="badge bg-warning text-dark">Inactive</span> }</td>
-        </tr>
-    }
-    @if (Model.Count == 0) { <tr><td colspan="9" class="text-center text-muted">No products match.</td></tr> }
-    </tbody>
-</table>
+
+    <!-- Search & Filter Card -->
+    <div class="card shadow-sm cat-card mb-4">
+        <div class="card-body p-3 p-md-4">
+            <form method="get">
+                <div class="row g-2 g-md-3">
+                    <div class="col-md-4">
+                        <label class="visually-hidden" for="catQ">SKU, barcode, part number or text</label>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-light text-muted"><i class="bi bi-search"></i></span>
+                            <input id="catQ"
+                                   name="q"
+                                   value="@f.Q"
+                                   class="form-control"
+                                   placeholder="SKU, barcode, part number or text"
+                                   autofocus />
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-md-2">
+                        <label class="visually-hidden" for="catType">Type</label>
+                        <select id="catType" name="type" class="form-select form-select-sm">
+                            <option value="">All types</option>
+                            @foreach (var t in Enum.GetValues<ProductType>())
+                            {
+                                <option value="@t" selected="@(f.Type == t)">@t</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-sm-6 col-md-2">
+                        <label class="visually-hidden" for="catBrand">Brand</label>
+                        <select id="catBrand" name="brandId" class="form-select form-select-sm" asp-items="(SelectList)ViewBag.Brands">
+                            <option value="">All brands</option>
+                        </select>
+                    </div>
+
+                    <div class="col-sm-6 col-md-2">
+                        <label class="visually-hidden" for="catSize">Tire size</label>
+                        <input id="catSize"
+                               name="size"
+                               value="@f.Size"
+                               class="form-control form-control-sm font-monospace"
+                               placeholder="Tire size 205/55R16" />
+                    </div>
+
+                    <div class="col-sm-6 col-md-2">
+                        <label class="visually-hidden" for="catSeason">Season</label>
+                        <select id="catSeason" name="season" class="form-select form-select-sm">
+                            <option value="">Any season</option>
+                            @foreach (var s in Enum.GetValues<Season>())
+                            {
+                                <option value="@s" selected="@(f.Season == s)">@s</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-sm-6 col-md-2">
+                        <label class="visually-hidden" for="catDiameter">Wheel diameter</label>
+                        <input id="catDiameter"
+                               name="diameter"
+                               value="@f.Diameter"
+                               type="number"
+                               step="any"
+                               class="form-control form-control-sm font-monospace"
+                               placeholder="Wheel diameter" />
+                    </div>
+
+                    <div class="col-sm-6 col-md-2">
+                        <label class="visually-hidden" for="catPcd">PCD</label>
+                        <input id="catPcd"
+                               name="pcd"
+                               value="@f.Pcd"
+                               class="form-control form-control-sm font-monospace"
+                               placeholder="PCD 5x112" />
+                    </div>
+
+                    <div class="col-sm-6 col-md-2">
+                        <label class="visually-hidden" for="catMinPrice">Min price</label>
+                        <input id="catMinPrice"
+                               name="minPrice"
+                               value="@f.MinPrice"
+                               type="number"
+                               step="any"
+                               class="form-control form-control-sm font-monospace"
+                               placeholder="Min price" />
+                    </div>
+
+                    <div class="col-sm-6 col-md-2">
+                        <label class="visually-hidden" for="catMaxPrice">Max price</label>
+                        <input id="catMaxPrice"
+                               name="maxPrice"
+                               value="@f.MaxPrice"
+                               type="number"
+                               step="any"
+                               class="form-control form-control-sm font-monospace"
+                               placeholder="Max price" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="cat-switch-strip d-flex flex-wrap align-items-center gap-3 h-100">
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       role="switch"
+                                       name="inStockOnly"
+                                       value="true"
+                                       checked="@f.InStockOnly"
+                                       id="iso" />
+                                <label class="form-check-label small fw-medium" for="iso">In stock</label>
+                            </div>
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       role="switch"
+                                       name="showInactive"
+                                       value="true"
+                                       checked="@f.ShowInactive"
+                                       id="si" />
+                                <label class="form-check-label small fw-medium" for="si">Inactive</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 d-flex align-items-center gap-2 pt-1">
+                        <button type="submit" class="btn btn-primary btn-sm px-4 fw-semibold shadow-sm">
+                            <i class="bi bi-funnel me-1"></i>Search
+                        </button>
+                        @if (hasFilter)
+                        {
+                            <a class="btn btn-outline-secondary btn-sm px-3" asp-action="Index">
+                                <i class="bi bi-x-lg me-1"></i>Clear
+                            </a>
+                        }
+                        else
+                        {
+                            <a class="btn btn-link btn-sm text-muted text-decoration-none" asp-action="Index">Clear</a>
+                        }
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Catalog Table Card -->
+    <div class="card shadow-sm cat-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle cat-table mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">SKU</th>
+                        <th>Type</th>
+                        <th>Brand</th>
+                        <th>Name</th>
+                        <th>Size / spec</th>
+                        <th class="text-end money">Price</th>
+                        @if (showCost)
+                        {
+                            <th class="text-end money">Cost</th>
+                        }
+                        <th>Available by location</th>
+                        <th class="pe-4 text-end">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="@(showCost ? 9 : 8)" class="text-center text-muted py-5">
+                                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                No products match.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var r in Model)
+                        {
+                            var p = r.Product;
+                            var activeLevels = r.Levels.Where(l => l.OnHand != 0).ToList();
+
+                            <tr class="@(p.IsActive ? "" : "opacity-75")">
+                                <td class="ps-4 text-nowrap">
+                                    <a class="cat-sku-link" data-modal="view" asp-action="Details" asp-route-id="@p.Id">@p.Sku</a>
+                                </td>
+                                <td class="text-nowrap">
+                                    <span class="badge bg-light text-dark border">@p.Type</span>
+                                </td>
+                                <td class="fw-medium text-nowrap">@p.Brand?.Name</td>
+                                <td class="fw-semibold text-dark">@p.Name</td>
+                                <td class="font-monospace small text-nowrap">
+                                    @if (!string.IsNullOrWhiteSpace(p.SizeText))
+                                    {
+                                        <span>@p.SizeText</span>
+                                    }
+                                    @if (p.Season.HasValue)
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary border ms-1">@p.Season</span>
+                                    }
+                                </td>
+                                <td class="text-end font-monospace fw-bold text-primary text-nowrap money">
+                                    @AppRuntime.Money(p.RetailPrice)
+                                </td>
+                                @if (showCost)
+                                {
+                                    <td class="text-end font-monospace small text-muted text-nowrap money">
+                                        @AppRuntime.Money(p.Cost)
+                                    </td>
+                                }
+                                <td>
+                                    @if (!p.IsStocked)
+                                    {
+                                        <span class="text-muted small">n/a</span>
+                                    }
+                                    else if (activeLevels.Count == 0)
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Out of stock</span>
+                                    }
+                                    else
+                                    {
+                                        foreach (var l in activeLevels)
+                                        {
+                                            <span class="cat-loc-pill">@l.Location.Name: @(l.OnHand - l.Reserved)</span>
+                                        }
+                                    }
+                                </td>
+                                <td class="pe-4 text-end text-nowrap">
+                                    @if (!p.IsActive)
+                                    {
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Inactive</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>

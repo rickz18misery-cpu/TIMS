@@ -1,0 +1,180 @@
+/* ---- Details ---- */
+body {
+    background-color: #f4f6f9;
+}
+
+.sup-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.sup-profile-card {
+    border: 0;
+    border-top: 4px solid #2563eb;
+    border-radius: 14px;
+}
+
+.sup-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background-color: #eff6ff;
+    color: #2563eb;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.sup-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.sup-meta-table th {
+    width: 34%;
+    color: #64748b;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    font-weight: 600;
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+    vertical-align: top;
+}
+
+.sup-meta-table td {
+    color: #0f172a;
+    font-size: 0.88rem;
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+    word-break: break-word;
+}
+
+.sup-sku-pill {
+    font-family: var(--bs-font-monospace);
+    background-color: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 0.14rem 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.sup-order-link {
+    font-family: var(--bs-font-monospace);
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 0.16rem 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.sup-order-link:hover {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+/* ---- Form ---- */
+.sup-form-card {
+    border: 0;
+    border-top: 4px solid #2563eb;
+    border-radius: 14px;
+}
+
+.sup-form-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background-color: #eff6ff;
+    color: #2563eb;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.sup-switch-box {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+}
+
+.validation-summary-valid {
+    display: none;
+}
+
+.validation-summary-errors ul {
+    margin-bottom: 0;
+    padding-left: 1.2rem;
+}
+
+/* Full-width layout inside modal pop-up */
+.modal .sup-form-shell {
+    width: 100%;
+    max-width: 100%;
+    padding: 0.25rem 0.35rem;
+}
+
+.modal .sup-form-col {
+    flex: 0 0 100%;
+    max-width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.modal .sup-form-card {
+    border: 0;
+    box-shadow: none !important;
+    background: transparent;
+}
+
+.modal .sup-form-card-body {
+    padding: 0.25rem !important;
+}
+
+/* Standalone full-page styling */
+body:not(.modal-open) {
+    background-color: #f4f6f9;
+}
+
+/* ---- Index ---- */
+.sups-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.sups-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.sups-name-link {
+    color: #0f172a;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.sups-name-link:hover {
+    color: #2563eb;
+    text-decoration: underline;
+}

@@ -1,19 +1,182 @@
 @model List<StockMovement>
-@{ ViewData["Title"] = "Movement history"; }
-<div class="d-flex justify-content-between"><h3>Movement history</h3></div>
-<form method="get" class="row g-2 mb-3">
-    <div class="col-md-2"><input name="sku" value="@ViewBag.Sku" class="form-control" placeholder="SKU" /></div>
-    <div class="col-md-2"><select name="locationId" asp-items="(SelectList)ViewBag.Locations" class="form-select"><option value="">All locations</option></select></div>
-    <div class="col-md-2"><select name="type" asp-items="Html.GetEnumSelectList<MovementType>()" class="form-select"><option value="">All types</option></select></div>
-    <div class="col-md-2"><input type="date" name="from" value="@(((DateTime?)ViewBag.From)?.ToString("yyyy-MM-dd"))" class="form-control" /></div>
-    <div class="col-md-2"><input type="date" name="to" value="@(((DateTime?)ViewBag.To)?.ToString("yyyy-MM-dd"))" class="form-control" /></div>
-    <div class="col-md-2"><button class="btn btn-outline-secondary">Filter</button> <button class="btn btn-outline-secondary" name="csv" value="true">CSV</button></div>
-</form>
-<table class="table table-sm table-striped bg-white">
-    <thead><tr><th>Date</th><th>SKU</th><th>Product</th><th>Location</th><th class="text-end">Qty</th><th>Type</th><th>Reference</th><th>User</th><th>Reason</th></tr></thead>
-    @foreach (var m in Model)
-    {
-        <tr><td>@m.Date.ToString("yyyy-MM-dd HH:mm")</td><td>@m.Product.Sku</td><td>@m.Product.Name</td><td>@m.Location.Name</td>
-            <td class="text-end @(m.Quantity < 0 ? "text-danger" : "")">@m.Quantity</td><td>@m.Type</td><td>@m.Reference</td><td>@m.User.UserName</td><td>@m.Reason</td></tr>
-    }
-</table>
+@{
+    ViewData["Title"] = "Movement history";
+    var skuVal = ViewBag.Sku as string;
+    var locVal = ViewBag.Locations is SelectList locList ? locList.SelectedValue?.ToString() : Context.Request.Query["locationId"].ToString();
+    var typeVal = Context.Request.Query["type"].ToString();
+    var fromVal = ((DateTime?)ViewBag.From)?.ToString("yyyy-MM-dd");
+    var toVal = ((DateTime?)ViewBag.To)?.ToString("yyyy-MM-dd");
+    var hasFilter = !string.IsNullOrWhiteSpace(skuVal)
+                    || !string.IsNullOrWhiteSpace(locVal)
+                    || !string.IsNullOrWhiteSpace(typeVal)
+                    || !string.IsNullOrWhiteSpace(fromVal)
+                    || !string.IsNullOrWhiteSpace(toVal);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Stock.css" asp-append-version="true" />
+}
+
+<div class="container-fluid py-3 px-lg-4">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">
+                <i class="bi bi-arrow-left-right text-primary me-2"></i>Movement history
+            </h2>
+            <p class="text-muted small mb-0">Audit stock-ins, sales, transfers, adjustments, and count postings across locations</p>
+        </div>
+        <span class="badge bg-white text-dark border shadow-sm px-3 py-2 align-self-start align-self-sm-center">
+            <i class="bi bi-list-ul text-primary me-1"></i>@Model.Count movement(s)
+        </span>
+    </div>
+
+    <!-- Filter & Export Toolbar Card -->
+    <div class="card shadow-sm mov-card mb-4">
+        <div class="card-body p-3 p-md-4">
+            <form method="get" class="row g-2 align-items-center">
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="visually-hidden" for="movSku">SKU</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light text-muted"><i class="bi bi-upc"></i></span>
+                        <input id="movSku"
+                               name="sku"
+                               value="@skuVal"
+                               class="form-control form-control-sm font-monospace"
+                               placeholder="SKU" />
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="visually-hidden" for="movLocation">Location</label>
+                    <select id="movLocation"
+                            name="locationId"
+                            asp-items="(SelectList)ViewBag.Locations"
+                            class="form-select form-select-sm">
+                        <option value="">All locations</option>
+                    </select>
+                </div>
+
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="visually-hidden" for="movType">Type</label>
+                    <select id="movType"
+                            name="type"
+                            asp-items="Html.GetEnumSelectList<MovementType>()"
+                            class="form-select form-select-sm">
+                        <option value="">All types</option>
+                    </select>
+                </div>
+
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="visually-hidden" for="movFrom">From date</label>
+                    <input id="movFrom"
+                           type="date"
+                           name="from"
+                           value="@fromVal"
+                           class="form-control form-control-sm font-monospace" />
+                </div>
+
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="visually-hidden" for="movTo">To date</label>
+                    <input id="movTo"
+                           type="date"
+                           name="to"
+                           value="@toVal"
+                           class="form-control form-control-sm font-monospace" />
+                </div>
+
+                <div class="col-sm-6 col-md-9 col-lg-2 d-flex gap-1">
+                    <button type="submit" class="btn btn-primary btn-sm px-3 fw-semibold shadow-sm flex-grow-1">
+                        <i class="bi bi-funnel me-1"></i>Filter
+                    </button>
+                    <button type="submit" class="btn btn-outline-secondary btn-sm px-2 fw-medium" name="csv" value="true" title="Export CSV">
+                        <i class="bi bi-filetype-csv me-1"></i>CSV
+                    </button>
+                    @if (hasFilter)
+                    {
+                        <a asp-action="Movements" class="btn btn-outline-secondary btn-sm px-2" title="Reset filters">
+                            <i class="bi bi-x-lg"></i>
+                        </a>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Movements Ledger Table Card -->
+    <div class="card shadow-sm mov-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mov-table mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Date</th>
+                        <th>SKU</th>
+                        <th>Product</th>
+                        <th>Location</th>
+                        <th class="text-end">Qty</th>
+                        <th>Type</th>
+                        <th>Reference</th>
+                        <th>User</th>
+                        <th class="pe-4">Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center text-muted py-5">
+                                <i class="bi bi-arrow-left-right fs-2 d-block mb-2"></i>
+                                No stock movements recorded for the selected criteria.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var m in Model)
+                        {
+                            var qtyText = m.Quantity > 0 ? $"+{m.Quantity}" : m.Quantity.ToString();
+                            var qtyClass = m.Quantity < 0
+                                ? "text-danger fw-bold"
+                                : (m.Quantity > 0 ? "text-success fw-bold" : "text-muted");
+
+                            <tr>
+                                <td class="ps-4 font-monospace small text-muted text-nowrap">
+                                    @m.Date.ToString("yyyy-MM-dd HH:mm")
+                                </td>
+                                <td class="text-nowrap">
+                                    <span class="mov-sku-pill">@m.Product?.Sku</span>
+                                </td>
+                                <td class="fw-semibold text-dark">
+                                    @m.Product?.Name
+                                </td>
+                                <td class="text-nowrap">
+                                    <i class="bi bi-geo-alt text-muted me-1"></i>@m.Location?.Name
+                                </td>
+                                <td class="text-end font-monospace text-nowrap @qtyClass">
+                                    @qtyText
+                                </td>
+                                <td class="text-nowrap">
+                                    <span class="badge bg-light text-dark border">@m.Type</span>
+                                </td>
+                                <td class="text-nowrap">
+                                    @if (!string.IsNullOrWhiteSpace(m.Reference))
+                                    {
+                                        <span class="mov-ref-pill">@m.Reference</span>
+                                    }
+                                </td>
+                                <td class="small text-nowrap">
+                                    <i class="bi bi-person text-muted me-1"></i>@m.User?.UserName
+                                </td>
+                                <td class="pe-4 small text-muted">
+                                    @m.Reason
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>

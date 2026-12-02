@@ -10,30 +10,9 @@
                      || !string.IsNullOrWhiteSpace(q["to"]);
 }
 
-<style>
-    body {
-        background-color: #f4f6f9;
-    }
-    .audit-card {
-        border: 0;
-        border-radius: 14px;
-    }
-    .audit-table thead th {
-        background-color: #f8fafc;
-        color: #475569;
-        font-size: 0.76rem;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        border-bottom: 2px solid #e2e8f0;
-        white-space: nowrap;
-    }
-    .audit-val {
-        font-family: var(--bs-font-monospace);
-        font-size: 0.8rem;
-        max-width: 180px;
-        word-break: break-word;
-    }
-</style>
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Admin.css" asp-append-version="true" />
+}
 
 <div class="container-fluid py-3 px-lg-4">
 

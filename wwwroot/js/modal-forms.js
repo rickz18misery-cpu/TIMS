@@ -106,6 +106,24 @@
         load(url).catch(function () { showError('Unable to load the content.'); });
     }
 
+    // Product form: picking a brand pre-fills margin and preferred supplier (works on the page and in the pop-up).
+    document.addEventListener('change', function (e) {
+        var sel = e.target.closest('select[data-brand-defaults]');
+        if (!sel) return;
+        var raw = sel.getAttribute('data-brand-defaults');
+        if (!raw) return;
+        var d;
+        try { d = JSON.parse(raw).find(function (x) { return x.id == sel.value; }); } catch (err) { return; }
+        if (!d) return;
+        var type = sel.getAttribute('data-product-type');
+        var m = type === 'Tire' ? d.marginTire : type === 'Wheel' ? d.marginWheel : d.marginPart;
+        var form = sel.form || document;
+        var margin = form.querySelector('#margin');
+        if (margin && !margin.value && m != null) margin.value = m;
+        var sup = form.querySelector('#supplier');
+        if (sup && !sup.value && d.preferredSupplierId) sup.value = d.preferredSupplierId;
+    });
+
     document.addEventListener('click', function (e) {
         var a = e.target.closest('a[data-modal]');
         if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;

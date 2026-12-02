@@ -1,25 +1,161 @@
 @model List<StockCount>
-@{ ViewData["Title"] = "Stock counts"; }
-<h3>Stock counts</h3>
-@if (User.IsManager())
-{
-    <form asp-action="StartCount" method="post" class="card card-body mb-3 col-lg-8">
-        <div class="fw-bold mb-2">Start a count</div>
-        <div class="row g-2">
-            <div class="col-md-4"><input name="name" class="form-control" placeholder="Name" /></div>
-            <div class="col-md-3"><select name="locationId" asp-items="(SelectList)ViewBag.Locations" class="form-select"></select></div>
-            <div class="col-md-3"><select name="scope" class="form-select" id="scope"><option value="all">All stocked products</option><option value="type">Product type</option><option value="skus">Specific SKUs</option><option value="suggested">Suggested (high value / past variances)</option></select></div>
-            <div class="col-md-2"><button class="btn btn-primary">Start</button></div>
-            <div class="col-12"><input name="scopeValue" class="form-control" placeholder="Type (Tire, Wheel, Part) or SKUs separated by commas, if applicable" /></div>
-        </div>
-        <div class="form-text">The system quantity is frozen as a snapshot. Sales and receipts during the count are taken into account when the variance is calculated. Serialized items are not included.</div>
-    </form>
+@{
+    ViewData["Title"] = "Stock counts";
+    var isManager = User.IsManager();
+    var canCount = User.Has(Permission.CountStock);
+    var openCount = Model.Count(x => x.Status == CountStatus.Open);
 }
-<table class="table table-sm table-striped bg-white">
-    <thead><tr><th>Number</th><th>Name</th><th>Location</th><th>Started</th><th class="text-end">Lines</th><th>Status</th></tr></thead>
-    @foreach (var c in Model)
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Stock.css" asp-append-version="true" />
+}
+
+<div class="container-fluid py-3 px-lg-4">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">
+                <i class="bi bi-clipboard2-data-fill text-primary me-2"></i>Stock counts
+            </h2>
+            <p class="text-muted small mb-0">Start physical cycle counts, track open snapshots, and review count line progress</p>
+        </div>
+        <div class="d-flex align-items-center gap-2 align-self-start align-self-sm-center">
+            @if (openCount > 0)
+            {
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+                    <i class="bi bi-play-circle-fill me-1"></i>@openCount open
+                </span>
+            }
+            <span class="badge bg-white text-dark border shadow-sm px-3 py-2">
+                @Model.Count session(s)
+            </span>
+        </div>
+    </div>
+
+    <!-- Start a Count Card -->
+    @if (isManager)
     {
-        <tr><td>@if (User.Has(Permission.CountStock)) { <a asp-action="Count" asp-route-id="@c.Id">@c.Number</a> } else { @c.Number }</td><td>@c.Name</td><td>@c.Location.Name</td>
-            <td>@c.StartedAt.ToString("yyyy-MM-dd HH:mm")</td><td class="text-end">@c.Lines.Count</td><td>@c.Status</td></tr>
+        <div class="row mb-4">
+            <div class="col-xl-9 col-lg-10">
+                <div class="card shadow-sm cnt-start-card">
+                    <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-plus-circle-fill text-primary"></i>
+                        <h5 class="fw-bold text-dark mb-0">Start a count</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <form asp-action="StartCount" method="post">
+                            <div class="row g-2 g-md-3 align-items-center">
+                                <div class="col-sm-6 col-md-4">
+                                    <label class="visually-hidden" for="countName">Name</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light text-muted"><i class="bi bi-tag"></i></span>
+                                        <input id="countName" name="name" class="form-control" placeholder="Name" required />
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6 col-md-3">
+                                    <label class="visually-hidden" for="countLocation">Location</label>
+                                    <select id="countLocation" name="locationId" asp-items="(SelectList)ViewBag.Locations" class="form-select"></select>
+                                </div>
+
+                                <div class="col-sm-8 col-md-3">
+                                    <label class="visually-hidden" for="scope">Scope</label>
+                                    <select name="scope" class="form-select" id="scope">
+                                        <option value="all">All stocked products</option>
+                                        <option value="type">Product type</option>
+                                        <option value="skus">Specific SKUs</option>
+                                        <option value="suggested">Suggested (high value / past variances)</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-sm-4 col-md-2">
+                                    <button type="submit" class="btn btn-primary w-100 fw-semibold shadow-sm">
+                                        <i class="bi bi-play-fill me-1"></i>Start
+                                    </button>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="visually-hidden" for="countScopeValue">Scope value</label>
+                                    <input id="countScopeValue"
+                                           name="scopeValue"
+                                           class="form-control font-monospace small"
+                                           placeholder="Type (Tire, Wheel, Part) or SKUs separated by commas, if applicable" />
+                                </div>
+                            </div>
+
+                            <div class="form-text mt-3 mb-0">
+                                <i class="bi bi-info-circle me-1"></i>The system quantity is frozen as a snapshot. Sales and receipts during the count are taken into account when the variance is calculated. Serialized items are not included.
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
     }
-</table>
+
+    <!-- Stock Counts Sessions Table Card -->
+    <div class="card shadow-sm cnt-list-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle cnt-list-table mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Number</th>
+                        <th>Name</th>
+                        <th>Location</th>
+                        <th>Started</th>
+                        <th class="text-end">Lines</th>
+                        <th class="text-end pe-4">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-5">
+                                <i class="bi bi-clipboard2 fs-2 d-block mb-2"></i>
+                                No stock counts started yet.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var c in Model)
+                        {
+                            var statusBadge = c.Status == CountStatus.Open
+                                ? "bg-success-subtle text-success border border-success-subtle"
+                                : "bg-secondary-subtle text-secondary border";
+
+                            <tr>
+                                <td class="ps-4 text-nowrap">
+                                    @if (canCount)
+                                    {
+                                        <a class="cnt-code-link" asp-action="Count" asp-route-id="@c.Id">@c.Number</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="cnt-code-plain">@c.Number</span>
+                                    }
+                                </td>
+                                <td class="fw-semibold text-dark">@c.Name</td>
+                                <td class="text-nowrap">
+                                    <i class="bi bi-geo-alt text-muted me-1"></i>@c.Location?.Name
+                                </td>
+                                <td class="font-monospace small text-muted text-nowrap">
+                                    @c.StartedAt.ToString("yyyy-MM-dd HH:mm")
+                                </td>
+                                <td class="text-end font-monospace">
+                                    <span class="badge bg-light text-dark border">@c.Lines.Count</span>
+                                </td>
+                                <td class="text-end pe-4 text-nowrap">
+                                    <span class="badge @statusBadge">@c.Status</span>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>

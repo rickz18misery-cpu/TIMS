@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\pamo\\Source\\Repos\\TIMS\\TireInventoryManagement.csproj": {}
+    "C:\\Users\\pamo\\source\\repos\\TIMS\\TireInventoryManagement.csproj": {}
   },
   "projects": {
-    "C:\\Users\\pamo\\Source\\Repos\\TIMS\\TireInventoryManagement.csproj": {
+    "C:\\Users\\pamo\\source\\repos\\TIMS\\TireInventoryManagement.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\pamo\\Source\\Repos\\TIMS\\TireInventoryManagement.csproj",
+        "projectUniqueName": "C:\\Users\\pamo\\source\\repos\\TIMS\\TireInventoryManagement.csproj",
         "projectName": "TireInventoryManagement",
-        "projectPath": "C:\\Users\\pamo\\Source\\Repos\\TIMS\\TireInventoryManagement.csproj",
+        "projectPath": "C:\\Users\\pamo\\source\\repos\\TIMS\\TireInventoryManagement.csproj",
         "packagesPath": "C:\\Users\\pamo\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\pamo\\Source\\Repos\\TIMS\\obj\\",
+        "outputPath": "C:\\Users\\pamo\\source\\repos\\TIMS\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\pamo\\AppData\\Roaming\\NuGet\\NuGet.Config",

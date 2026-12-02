@@ -1,48 +1,294 @@
 @model Supplier
 @{
     ViewData["Title"] = Model.Name;
-    var prices = (List<SupplierPrice>)ViewBag.Prices;
-    var orders = (List<PurchaseOrder>)ViewBag.Orders;
+    var prices = ViewBag.Prices as List<SupplierPrice> ?? new List<SupplierPrice>();
+    var orders = ViewBag.Orders as List<PurchaseOrder> ?? new List<PurchaseOrder>();
     var canEdit = User.Has(Permission.CreatePo);
+    var canViewCost = User.Has(Permission.ViewCost);
 }
-<h3>@Model.Name @(Model.IsActive ? "" : "(inactive)")</h3>
-<div class="row g-3">
-    <div class="col-lg-4">
-        <div class="card"><table class="table table-sm mb-0">
-            <tr><th>Contact</th><td>@Model.ContactName</td></tr><tr><th>Phone</th><td>@Model.Phone</td></tr><tr><th>Email</th><td>@Model.Email</td></tr>
-            <tr><th>Address</th><td>@Model.Address</td></tr><tr><th>Lead time</th><td>@Model.LeadTimeDays days</td></tr><tr><th>Terms</th><td>@Model.PaymentTerms</td></tr>
-            <tr><th>Notes</th><td>@Model.Notes</td></tr>
-        </table></div>
-        <div class="mt-2">@if (canEdit) { <a class="btn btn-outline-primary" data-modal asp-action="Edit" asp-route-id="@Model.Id">Edit</a> } <a class="btn btn-link" asp-action="Index">Back</a></div>
-    </div>
-    <div class="col-lg-8">
-        @if (User.Has(Permission.ViewCost))
-        {
-            <div class="card mb-3"><div class="card-header">Price list</div>
-                <table class="table table-sm mb-0">
-                    <thead><tr><th>SKU</th><th>Supplier part no.</th><th class="money">Cost</th><th>Valid from</th><th></th></tr></thead>
-                    @foreach (var p in prices)
-                    {
-                        <tr><td>@p.Product.Sku</td><td>@p.SupplierPartNo</td><td class="money">@AppRuntime.Money(p.Cost)</td><td>@p.ValidFrom.ToString("yyyy-MM-dd")</td>
-                            <td>@if (canEdit) {<form asp-action="RemovePrice" asp-route-id="@Model.Id" method="post"><input type="hidden" name="priceId" value="@p.Id" /><button class="btn btn-sm btn-link text-danger">Remove</button></form>}</td></tr>
-                    }
-                </table>
-                @if (canEdit)
-                {
-                    <form asp-action="AddPrice" asp-route-id="@Model.Id" method="post" class="card-body d-flex gap-2">
-                        <input name="sku" class="form-control" placeholder="SKU or barcode" />
-                        <input name="supplierPartNo" class="form-control" placeholder="Supplier part no." />
-                        <input name="cost" type="number" step="0.01" min="0" class="form-control" placeholder="Cost" />
-                        <input name="validFrom" type="date" class="form-control" />
-                        <button class="btn btn-outline-primary">Add</button>
-                    </form>
-                }
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Suppliers.css" asp-append-version="true" />
+}
+
+<div class="container-fluid py-3 px-lg-4">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="sup-badge">
+                <i class="bi bi-building"></i>
             </div>
-        }
-        <div class="card"><div class="card-header">Recent orders</div>
-            <table class="table table-sm mb-0">
-                @foreach (var o in orders) { <tr><td><a asp-controller="Purchasing" asp-action="Details" asp-route-id="@o.Id">@o.Number</a></td><td>@o.OrderDate.ToString("yyyy-MM-dd")</td><td>@o.Status</td></tr> }
-            </table>
+            <div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <h2 class="fw-bold text-dark mb-0">@Model.Name</h2>
+                    @if (Model.IsActive)
+                    {
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary-subtle text-secondary border">Inactive</span>
+                    }
+                </div>
+                <p class="text-muted small mb-0">Vendor contact details, contracted price list, and recent purchase orders</p>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2 align-self-start align-self-sm-center">
+            @if (canEdit)
+            {
+                <a class="btn btn-primary btn-sm px-3 py-2 fw-semibold shadow-sm"
+                   data-modal
+                   asp-action="Edit"
+                   asp-route-id="@Model.Id">
+                    <i class="bi bi-pencil-square me-1"></i>Edit
+                </a>
+            }
+            <a class="btn btn-outline-secondary btn-sm px-3 py-2 fw-medium bg-white" asp-action="Index">
+                <i class="bi bi-arrow-left me-1"></i>Back
+            </a>
         </div>
     </div>
+
+    <div class="row g-4">
+        <!-- Left Column: Supplier Profile Card -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm sup-profile-card">
+                <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+                    <i class="bi bi-card-list text-primary"></i>
+                    <h5 class="fw-bold text-dark mb-0">Vendor Profile</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-sm sup-meta-table mb-0">
+                        <tbody>
+                            <tr>
+                                <th class="ps-4">Contact</th>
+                                <td class="pe-4 fw-medium">@Model.ContactName</td>
+                            </tr>
+                            <tr>
+                                <th class="ps-4">Phone</th>
+                                <td class="pe-4 font-monospace small">@Model.Phone</td>
+                            </tr>
+                            <tr>
+                                <th class="ps-4">Email</th>
+                                <td class="pe-4 small">@Model.Email</td>
+                            </tr>
+                            <tr>
+                                <th class="ps-4">Address</th>
+                                <td class="pe-4 small text-muted">@Model.Address</td>
+                            </tr>
+                            <tr>
+                                <th class="ps-4">Lead time</th>
+                                <td class="pe-4 font-monospace">
+                                    @if (Model.LeadTimeDays > 0)
+                                    {
+                                        <span class="badge bg-light text-dark border">@Model.LeadTimeDays days</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">0 days</span>
+                                    }
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="ps-4">Terms</th>
+                                <td class="pe-4 font-monospace small">@Model.PaymentTerms</td>
+                            </tr>
+                            <tr>
+                                <th class="ps-4">Notes</th>
+                                <td class="pe-4 small text-muted">@Model.Notes</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Price List & Recent Orders -->
+        <div class="col-lg-8">
+
+            @if (canViewCost)
+            {
+                <div class="card shadow-sm sup-card mb-4">
+                    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center gap-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-tags-fill text-primary"></i>
+                            <h5 class="fw-bold text-dark mb-0">Price list</h5>
+                        </div>
+                        <span class="badge bg-white text-dark border shadow-sm font-monospace">
+                            @prices.Count item(s)
+                        </span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle sup-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">SKU</th>
+                                    <th>Supplier part no.</th>
+                                    <th class="text-end money">Cost</th>
+                                    <th>Valid from</th>
+                                    <th class="pe-4 text-end"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (prices.Count == 0)
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-4 small">
+                                            No supplier prices configured yet.
+                                        </td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    @foreach (var p in prices)
+                                    {
+                                        <tr>
+                                            <td class="ps-4 text-nowrap">
+                                                <span class="sup-sku-pill">@p.Product?.Sku</span>
+                                            </td>
+                                            <td class="font-monospace small text-nowrap">
+                                                @p.SupplierPartNo
+                                            </td>
+                                            <td class="text-end font-monospace fw-bold text-dark text-nowrap money">
+                                                @AppRuntime.Money(p.Cost)
+                                            </td>
+                                            <td class="font-monospace small text-muted text-nowrap">
+                                                @p.ValidFrom.ToString("yyyy-MM-dd")
+                                            </td>
+                                            <td class="pe-4 text-end text-nowrap">
+                                                @if (canEdit)
+                                                {
+                                                    <form asp-action="RemovePrice" asp-route-id="@Model.Id" method="post" class="d-inline">
+                                                        <input type="hidden" name="priceId" value="@p.Id" />
+                                                        <button type="submit"
+                                                                class="btn btn-sm btn-outline-danger py-0 px-2"
+                                                                title="Remove price">
+                                                            <i class="bi bi-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @if (canEdit)
+                    {
+                        <div class="card-footer bg-light border-top p-3 p-md-4">
+                            <form asp-action="AddPrice" asp-route-id="@Model.Id" method="post" class="row g-2 align-items-center">
+                                <div class="col-sm-6 col-md-3">
+                                    <label class="visually-hidden" for="priceSku">SKU or barcode</label>
+                                    <input id="priceSku"
+                                           name="sku"
+                                           class="form-control form-control-sm font-monospace bg-white"
+                                           placeholder="SKU or barcode"
+                                           required />
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <label class="visually-hidden" for="pricePartNo">Supplier part no.</label>
+                                    <input id="pricePartNo"
+                                           name="supplierPartNo"
+                                           class="form-control form-control-sm font-monospace bg-white"
+                                           placeholder="Supplier part no." />
+                                </div>
+                                <div class="col-sm-6 col-md-2">
+                                    <label class="visually-hidden" for="priceCost">Cost</label>
+                                    <input id="priceCost"
+                                           name="cost"
+                                           type="number"
+                                           step="0.01"
+                                           min="0"
+                                           class="form-control form-control-sm font-monospace text-end bg-white"
+                                           placeholder="Cost"
+                                           required />
+                                </div>
+                                <div class="col-sm-6 col-md-2">
+                                    <label class="visually-hidden" for="priceValidFrom">Valid from</label>
+                                    <input id="priceValidFrom"
+                                           name="validFrom"
+                                           type="date"
+                                           class="form-control form-control-sm font-monospace bg-white" />
+                                </div>
+                                <div class="col-12 col-md-2 d-grid">
+                                    <button type="submit" class="btn btn-primary btn-sm fw-semibold shadow-sm">
+                                        <i class="bi bi-plus-lg me-1"></i>Add
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- Recent Orders Card -->
+            <div class="card shadow-sm sup-card">
+                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-cart-check-fill text-primary"></i>
+                        <h5 class="fw-bold text-dark mb-0">Recent orders</h5>
+                    </div>
+                    <span class="badge bg-white text-dark border shadow-sm font-monospace">
+                        @orders.Count order(s)
+                    </span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle sup-table mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Order</th>
+                                <th>Date</th>
+                                <th class="pe-4 text-end">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (orders.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted py-4 small">
+                                        No purchase orders recorded for this supplier.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var o in orders)
+                                {
+                                    var orderBadge = o.Status.ToString() switch
+                                    {
+                                        "Received" or "Closed" or "Completed" => "bg-success-subtle text-success border border-success-subtle",
+                                        "Cancelled" or "Rejected" => "bg-danger-subtle text-danger border border-danger-subtle",
+                                        _ => "bg-primary-subtle text-primary border border-primary-subtle"
+                                    };
+
+                                    <tr>
+                                        <td class="ps-4 text-nowrap">
+                                            <a class="sup-order-link"
+                                               asp-controller="Purchasing"
+                                               asp-action="Details"
+                                               asp-route-id="@o.Id">@o.Number</a>
+                                        </td>
+                                        <td class="font-monospace small text-muted text-nowrap">
+                                            @o.OrderDate.ToString("yyyy-MM-dd")
+                                        </td>
+                                        <td class="pe-4 text-end text-nowrap">
+                                            <span class="badge @orderBadge">@o.Status</span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
 </div>

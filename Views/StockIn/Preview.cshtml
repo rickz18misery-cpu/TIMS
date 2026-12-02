@@ -3,28 +3,208 @@
 @{
     ViewData["Title"] = "CSV import preview";
     bool done = ViewBag.Done == true;
+    var postedCount = Model.Count(r => r.Posted);
     var rejected = Model.Count(r => r.Errors.Count > 0);
     var warned = Model.Count(r => r.Errors.Count == 0 && r.Warnings.Count > 0 && !r.Posted);
     var ok = Model.Count(r => r.Errors.Count == 0 && !r.Posted);
 }
-<h3>@(done ? "Import result" : "CSV import preview")</h3>
-<p>@Model.Count rows: @Model.Count(r => r.Posted) posted, @ok ready, @warned with warnings, @rejected rejected.</p>
-<form method="post">
-    <input type="hidden" name="csv" value="@ViewBag.Csv" />
-    @if (!done && ok > 0)
-    {
-        @if (warned > 0) { <div class="form-check mb-2"><input type="checkbox" name="acceptWarnings" value="true" class="form-check-input" id="aw" /><label class="form-check-label" for="aw">Also post rows with warnings</label></div> }
-        <button class="btn btn-primary" formaction="@Url.Action("Confirm")">Confirm and post accepted rows</button>
-    }
-    @if (rejected > 0) { <button class="btn btn-outline-secondary" formaction="@Url.Action("RejectReport")">Download rejection report</button> }
-    <a class="btn btn-link" asp-action="Import">Back</a>
-</form>
-<table class="table table-sm table-striped bg-white mt-3">
-    <thead><tr><th>Row</th><th>Status</th><th>SKU</th><th class="text-end">Qty</th><th>Supplier</th><th>Invoice</th><th>DOT</th><th>Details</th></tr></thead>
-    @foreach (var r in Model)
-    {
-        <tr class="@(r.Errors.Count > 0 ? "table-danger" : r.Posted ? "table-success" : r.Warnings.Count > 0 ? "table-warning" : "")">
-            <td>@r.RowNo</td><td>@r.Status</td><td>@r.Sku</td><td class="text-end">@r.Quantity</td><td>@r.SupplierName</td><td>@r.InvoiceNo</td><td>@r.Dot</td>
-            <td>@string.Join("; ", r.Errors.Concat(r.Warnings))@(r.Receipt != null ? r.Receipt : "")</td></tr>
-    }
-</table>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/StockIn.css" asp-append-version="true" />
+}
+
+<div class="container-fluid py-3 px-lg-4">
+
+    <!-- Page Header & Row Summary Pills -->
+    <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="imp-badge">
+                <i class="bi @(done ? "bi-check2-circle" : "bi-filetype-csv")"></i>
+            </div>
+            <div>
+                <h2 class="fw-bold text-dark mb-0">@(done ? "Import result" : "CSV import preview")</h2>
+                <p class="text-muted small mb-0">
+                    @Model.Count row(s): @postedCount posted, @ok ready, @warned with warnings, @rejected rejected
+                </p>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2 font-monospace small">
+            <span class="badge bg-white text-dark border shadow-sm px-3 py-2">
+                Total: @Model.Count
+            </span>
+            @if (postedCount > 0)
+            {
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+                    @postedCount posted
+                </span>
+            }
+            @if (ok > 0)
+            {
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
+                    @ok ready
+                </span>
+            }
+            @if (warned > 0)
+            {
+                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2">
+                    @warned warnings
+                </span>
+            }
+            @if (rejected > 0)
+            {
+                <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2">
+                    @rejected rejected
+                </span>
+            }
+        </div>
+    </div>
+
+    <!-- Action Controls Card -->
+    <div class="card shadow-sm imp-action-card mb-4">
+        <div class="card-body p-3 p-md-4">
+            <form method="post">
+                <input type="hidden" name="csv" value="@ViewBag.Csv" />
+
+                @if (!done && ok > 0 && warned > 0)
+                {
+                    <div class="imp-warn-box mb-3">
+                        <div class="form-check form-switch mb-0">
+                            <input type="checkbox"
+                                   role="switch"
+                                   name="acceptWarnings"
+                                   value="true"
+                                   class="form-check-input"
+                                   id="aw" />
+                            <label class="form-check-label fw-semibold small text-dark" for="aw">
+                                Also post rows with warnings
+                            </label>
+                        </div>
+                    </div>
+                }
+
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        @if (!done && ok > 0)
+                        {
+                            <button type="submit"
+                                    class="btn btn-primary px-4 py-2 fw-semibold shadow-sm"
+                                    formaction="@Url.Action("Confirm")">
+                                <i class="bi bi-check2-square me-1"></i>Confirm and post accepted rows
+                            </button>
+                        }
+                        @if (rejected > 0)
+                        {
+                            <button type="submit"
+                                    class="btn btn-outline-secondary px-3 py-2 fw-medium bg-white"
+                                    formaction="@Url.Action("RejectReport")">
+                                <i class="bi bi-download me-1"></i>Download rejection report
+                            </button>
+                        }
+                    </div>
+
+                    <a class="btn btn-outline-secondary btn-sm px-3 py-2 fw-medium" asp-action="Import">
+                        <i class="bi bi-arrow-left me-1"></i>Back
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Preview / Result Rows Table Card -->
+    <div class="card shadow-sm imp-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle imp-table mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Row</th>
+                        <th>Status</th>
+                        <th>SKU</th>
+                        <th class="text-end">Qty</th>
+                        <th>Supplier</th>
+                        <th>Invoice</th>
+                        <th>DOT</th>
+                        <th class="pe-4">Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-5">
+                                <i class="bi bi-file-earmark-spreadsheet fs-2 d-block mb-2"></i>
+                                No rows found in the uploaded CSV.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var r in Model)
+                        {
+                            var hasErr = r.Errors.Count > 0;
+                            var hasWarn = !hasErr && r.Warnings.Count > 0 && !r.Posted;
+                            var rowClass = hasErr
+                                ? "table-danger"
+                                : (r.Posted ? "table-success" : (hasWarn ? "table-warning" : ""));
+
+                            var statusBadge = hasErr
+                                ? "bg-danger-subtle text-danger border border-danger-subtle"
+                                : (r.Posted
+                                    ? "bg-success-subtle text-success border border-success-subtle"
+                                    : (hasWarn
+                                        ? "bg-warning-subtle text-warning-emphasis border border-warning-subtle"
+                                        : "bg-light text-dark border"));
+
+                            var detailText = string.Join("; ", r.Errors.Concat(r.Warnings));
+                            var receiptRef = r.Receipt != null ? r.Receipt.ToString() : "";
+
+                            <tr class="@rowClass">
+                                <td class="ps-4 font-monospace small text-muted text-nowrap">
+                                    @r.RowNo
+                                </td>
+                                <td class="text-nowrap">
+                                    <span class="badge @statusBadge">@r.Status</span>
+                                </td>
+                                <td class="text-nowrap">
+                                    @if (!string.IsNullOrWhiteSpace(r.Sku))
+                                    {
+                                        <span class="imp-sku-pill">@r.Sku</span>
+                                    }
+                                </td>
+                                <td class="text-end font-monospace fw-bold text-nowrap">
+                                    @r.Quantity
+                                </td>
+                                <td class="fw-medium text-nowrap">
+                                    @r.SupplierName
+                                </td>
+                                <td class="text-nowrap">
+                                    @if (!string.IsNullOrWhiteSpace(r.InvoiceNo))
+                                    {
+                                        <span class="imp-mono-chip">@r.InvoiceNo</span>
+                                    }
+                                </td>
+                                <td class="text-nowrap">
+                                    @if (!string.IsNullOrWhiteSpace(r.Dot))
+                                    {
+                                        <span class="imp-mono-chip">@r.Dot</span>
+                                    }
+                                </td>
+                                <td class="pe-4 small">
+                                    @if (!string.IsNullOrWhiteSpace(detailText))
+                                    {
+                                        <span class="@(hasErr ? "text-danger fw-semibold" : "text-dark")">@detailText</span>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(receiptRef))
+                                    {
+                                        <span class="font-monospace fw-semibold text-success @(string.IsNullOrWhiteSpace(detailText) ? "" : "ms-1")">@receiptRef</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>

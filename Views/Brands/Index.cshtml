@@ -6,40 +6,9 @@
     var showInactive = (bool)(ViewBag.ShowInactive ?? false);
 }
 
-<style>
-    body {
-        background-color: #f4f6f9;
-    }
-    .brands-card {
-        border: 0;
-        border-radius: 14px;
-    }
-    .brands-table thead th {
-        background-color: #f8fafc;
-        color: #475569;
-        font-size: 0.76rem;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        border-bottom: 2px solid #e2e8f0;
-        white-space: nowrap;
-    }
-    .brand-type-chip {
-        display: inline-block;
-        background-color: #f1f5f9;
-        color: #334155;
-        border: 1px solid #e2e8f0;
-        border-radius: 6px;
-        padding: 0.12rem 0.45rem;
-        font-size: 0.76rem;
-        font-weight: 500;
-        margin: 0.1rem 0.1rem 0.1rem 0;
-    }
-    .merge-card {
-        border: 0;
-        border-top: 3px solid #f59e0b;
-        border-radius: 14px;
-    }
-</style>
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Brands.css" asp-append-version="true" />
+}
 
 <div class="container-fluid py-3 px-lg-4">
 

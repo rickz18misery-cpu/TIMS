@@ -1,0 +1,109 @@
+/* ---- Form ---- */
+.brand-icon-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background-color: #eff6ff;
+    color: #2563eb;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.type-pill-check {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.45rem 0.85rem;
+    margin-right: 0 !important;
+}
+
+.validation-summary-valid {
+    display: none;
+}
+
+.validation-summary-errors ul {
+    margin-bottom: 0;
+    padding-left: 1.2rem;
+}
+
+/* Full-width layout inside modal pop-up */
+.modal .brand-shell {
+    width: 100%;
+    padding: 0.25rem 0.5rem 0.5rem;
+}
+
+.modal .brand-card {
+    border: 0;
+    box-shadow: none !important;
+    background: transparent;
+}
+
+.modal .brand-card-body {
+    padding: 0 !important;
+}
+
+.modal .brand-back-btn {
+    display: none;
+}
+
+/* Standalone full-page fallback if opened outside modal */
+body:not(.modal-open) {
+    background-color: #f4f6f9;
+}
+
+body:not(.modal-open) .brand-shell {
+    max-width: 780px;
+    margin: 1.5rem auto;
+    padding: 0 1rem;
+}
+
+body:not(.modal-open) .brand-card {
+    border: 0;
+    border-top: 4px solid #2563eb;
+    border-radius: 14px;
+}
+
+body:not(.modal-open) .brand-card-body {
+    padding: 2rem;
+}
+
+/* ---- Index ---- */
+body {
+    background-color: #f4f6f9;
+}
+
+.brands-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.brands-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.brand-type-chip {
+    display: inline-block;
+    background-color: #f1f5f9;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 0.12rem 0.45rem;
+    font-size: 0.76rem;
+    font-weight: 500;
+    margin: 0.1rem 0.1rem 0.1rem 0;
+}
+
+.merge-card {
+    border: 0;
+    border-top: 3px solid #f59e0b;
+    border-radius: 14px;
+}

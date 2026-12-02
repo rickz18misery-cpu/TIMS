@@ -1,0 +1,88 @@
+/* ---- Audit ---- */
+body {
+    background-color: #f4f6f9;
+}
+
+.audit-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.audit-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.audit-val {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.8rem;
+    max-width: 180px;
+    word-break: break-word;
+}
+
+/* ---- Settings ---- */
+.settings-section-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.settings-icon-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.switch-tile {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.validation-summary-valid {
+    display: none;
+}
+
+.validation-summary-errors ul {
+    margin-bottom: 0;
+    padding-left: 1.2rem;
+}
+
+/* ---- Users ---- */
+.users-card {
+    border: 0;
+    border-radius: 14px;
+}
+
+.users-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.user-badge {
+    font-family: var(--bs-font-monospace);
+    background-color: #f1f5f9;
+    color: #0f172a;
+    padding: 0.25rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.84rem;
+    font-weight: 600;
+}

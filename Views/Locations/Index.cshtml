@@ -1,34 +1,204 @@
 @model List<Location>
-@{ ViewData["Title"] = "Locations"; var admin = User.Has(Permission.ManageAdmin); }
-<h3>Locations</h3>
-<table class="table table-sm bg-white col-md-8">
-    <thead><tr><th>Name</th><th>Allow negative stock</th><th>Active</th><th></th></tr></thead>
-    @foreach (var l in Model)
-    {
-        <tr>
-        @if (admin)
-        {
-            <form asp-action="Save" method="post">
-                <input type="hidden" name="id" value="@l.Id" />
-                <td><input name="name" value="@l.Name" class="form-control form-control-sm" /></td>
-                <td><input type="checkbox" name="allowNegativeStock" value="true" checked="@l.AllowNegativeStock" /></td>
-                <td><input type="checkbox" name="isActive" value="true" checked="@l.IsActive" /><input type="hidden" name="isActive" value="false" /></td>
-                <td><button class="btn btn-sm btn-outline-primary">Save</button></td>
-            </form>
-        }
-        else
-        {
-            <td>@l.Name</td><td>@(l.AllowNegativeStock ? "Yes" : "No")</td><td>@(l.IsActive ? "Yes" : "No")</td><td></td>
-        }
-        </tr>
-    }
-</table>
-@if (admin)
-{
-    <form asp-action="Save" method="post" class="d-flex gap-2 col-md-6">
-        <input type="hidden" name="id" value="0" />
-        <input name="name" class="form-control" placeholder="New location name" />
-        <label class="form-check-label text-nowrap pt-2"><input type="checkbox" name="allowNegativeStock" value="true" /> Negative stock</label>
-        <button class="btn btn-primary">Add</button>
-    </form>
+@{
+    ViewData["Title"] = "Locations";
+    var admin = User.Has(Permission.ManageAdmin);
+    var activeCount = Model.Count(x => x.IsActive);
 }
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Locations.css" asp-append-version="true" />
+}
+
+<div class="container-fluid py-3 px-lg-4">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">
+                <i class="bi bi-geo-alt-fill text-primary me-2"></i>Locations
+            </h2>
+            <p class="text-muted small mb-0">Manage bays, warehouses, and storage locations along with negative-stock rules</p>
+        </div>
+        <span class="badge bg-white text-dark border shadow-sm px-3 py-2 align-self-start align-self-sm-center">
+            <i class="bi bi-building text-primary me-1"></i>@activeCount active / @Model.Count total
+        </span>
+    </div>
+
+    <!-- Locations Table Card -->
+    <div class="row">
+        <div class="col-xl-9 col-lg-10">
+            <div class="card shadow-sm loc-card mb-4">
+                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold text-dark mb-0">
+                        <i class="bi bi-diagram-2-fill text-primary me-2"></i>Storage &amp; Bay Locations
+                    </h5>
+                    @if (admin)
+                    {
+                        <span class="text-muted small">Update a row and click Save</span>
+                    }
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle loc-table mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Name</th>
+                                <th class="text-center">Allow negative stock</th>
+                                <th class="text-center">Active</th>
+                                <th class="text-end pe-4">@(admin ? "Action" : "")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-5">
+                                        <i class="bi bi-geo-alt fs-2 d-block mb-2"></i>
+                                        No locations configured yet.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var l in Model)
+                                {
+                                    var negId = $"neg_{l.Id}";
+                                    var actId = $"act_{l.Id}";
+                                    <tr class="@(!l.IsActive ? "opacity-75" : "")">
+                                        @if (admin)
+                                        {
+                                            <form asp-action="Save" method="post">
+                                                <input type="hidden" name="id" value="@l.Id" />
+                                            <td class="ps-4" style="min-width: 220px;">
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text bg-light text-muted"><i class="bi bi-geo-alt"></i></span>
+                                                    <input name="name" value="@l.Name" class="form-control form-control-sm fw-medium" required />
+                                                </div>
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="form-check form-switch d-inline-flex justify-content-center mb-0">
+                                                    <input id="@negId"
+                                                           type="checkbox"
+                                                           name="allowNegativeStock"
+                                                           value="true"
+                                                           checked="@l.AllowNegativeStock"
+                                                           class="form-check-input"
+                                                           role="switch"
+                                                           aria-label="Allow negative stock for @l.Name" />
+                                                </div>
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="form-check form-switch d-inline-flex justify-content-center mb-0">
+                                                    <input id="@actId"
+                                                           type="checkbox"
+                                                           name="isActive"
+                                                           value="true"
+                                                           checked="@l.IsActive"
+                                                           class="form-check-input"
+                                                           role="switch"
+                                                           aria-label="Active status for @l.Name" />
+                                                    <input type="hidden" name="isActive" value="false" />
+                                                </div>
+                                            </td>
+                                            <td class="text-end pe-4 text-nowrap">
+                                                <button type="submit" class="btn btn-sm btn-primary fw-semibold px-3">
+                                                    <i class="bi bi-check2 me-1"></i>Save
+                                                </button>
+                                            </td>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <td class="ps-4 fw-semibold text-dark">
+                                                <i class="bi bi-geo-alt text-primary me-2"></i>@l.Name
+                                            </td>
+                                            <td class="text-center">
+                                                @if (l.AllowNegativeStock)
+                                                {
+                                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Yes</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-light text-muted border">No</span>
+                                                }
+                                            </td>
+                                            <td class="text-center">
+                                                @if (l.IsActive)
+                                                {
+                                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Yes</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary-subtle text-secondary border">No</span>
+                                                }
+                                            </td>
+                                            <td class="text-end pe-4"></td>
+                                        }
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add New Location Card -->
+    @if (admin)
+    {
+        <div class="row">
+            <div class="col-xl-7 col-lg-8">
+                <div class="card shadow-sm loc-add-card">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <span class="badge bg-primary-subtle text-primary p-2 rounded-3">
+                                <i class="bi bi-plus-lg fs-6"></i>
+                            </span>
+                            <div>
+                                <h6 class="fw-bold text-dark mb-0">Add new location</h6>
+                                <div class="text-muted small">Create a new bay, rack zone, or warehouse location</div>
+                            </div>
+                        </div>
+
+                        <form asp-action="Save" method="post" class="row g-2 align-items-center">
+                            <input type="hidden" name="id" value="0" />
+
+                            <div class="col-sm-6 col-md-6">
+                                <label class="visually-hidden" for="newLocName">New location name</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted"><i class="bi bi-geo-alt"></i></span>
+                                    <input id="newLocName"
+                                           name="name"
+                                           class="form-control"
+                                           placeholder="New location name"
+                                           required />
+                                </div>
+                            </div>
+
+                            <div class="col-sm-auto">
+                                <div class="loc-switch-pill">
+                                    <div class="form-check form-switch mb-0">
+                                        <input id="newLocNeg"
+                                               type="checkbox"
+                                               name="allowNegativeStock"
+                                               value="true"
+                                               class="form-check-input"
+                                               role="switch" />
+                                        <label for="newLocNeg" class="form-check-label small fw-medium">Negative stock</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-auto ms-sm-auto">
+                                <button type="submit" class="btn btn-primary px-4 fw-semibold shadow-sm w-100">
+                                    <i class="bi bi-plus-lg me-1"></i>Add
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+</div>

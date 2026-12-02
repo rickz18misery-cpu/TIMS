@@ -2,40 +2,225 @@
 @{
     ViewData["Title"] = "Sales";
     var q = Context.Request.Query;
+    var receiptVal = q["receipt"].ToString();
+    var buyerVal = q["buyer"].ToString();
+    var phoneVal = q["phone"].ToString();
+    var skuVal = q["sku"].ToString();
+    var fromVal = q["from"].ToString();
+    var toVal = q["to"].ToString();
+    var statusVal = q["status"].ToString();
+
+    var hasFilter = !string.IsNullOrWhiteSpace(receiptVal)
+                    || !string.IsNullOrWhiteSpace(buyerVal)
+                    || !string.IsNullOrWhiteSpace(phoneVal)
+                    || !string.IsNullOrWhiteSpace(skuVal)
+                    || !string.IsNullOrWhiteSpace(fromVal)
+                    || !string.IsNullOrWhiteSpace(toVal)
+                    || !string.IsNullOrWhiteSpace(statusVal);
+
+    var canCreate = User.Has(Permission.CreateSale);
+    var completedCount = Model.Count(s => s.Status == SaleStatus.Completed);
 }
-<h3>Sales and receipts</h3>
-<form method="get" class="row g-2 mb-3">
-    <div class="col-md-2"><input name="receipt" value="@q["receipt"]" class="form-control" placeholder="Receipt no." /></div>
-    <div class="col-md-2"><input name="buyer" value="@q["buyer"]" class="form-control" placeholder="Buyer" /></div>
-    <div class="col-md-2"><input name="phone" value="@q["phone"]" class="form-control" placeholder="Phone" /></div>
-    <div class="col-md-2"><input name="sku" value="@q["sku"]" class="form-control" placeholder="SKU" /></div>
-    <div class="col-md-2"><input type="date" name="from" value="@q["from"]" class="form-control" /></div>
-    <div class="col-md-2"><input type="date" name="to" value="@q["to"]" class="form-control" /></div>
-    <div class="col-md-2">
-        <select name="status" class="form-select">
-            <option value="">Any status</option>
-            <option value="Completed" selected="@(q["status"] == "Completed")">Completed</option>
-            <option value="Voided" selected="@(q["status"] == "Voided")">Voided</option>
-        </select>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Views/Sales.css" asp-append-version="true" />
+}
+
+<div class="container-fluid py-3 px-lg-4">
+
+    <!-- Page Header & Primary Actions -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+        <div>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <h2 class="fw-bold text-dark mb-0">
+                    <i class="bi bi-receipt text-primary me-2"></i>Sales and receipts
+                </h2>
+                <span class="badge bg-white text-dark border shadow-sm px-3 py-2 font-monospace">
+                    @Model.Count receipt(s) &bull; @completedCount completed
+                </span>
+            </div>
+            <p class="text-muted small mb-0">Search point-of-sale receipts, customer transactions, voided credit notes, or start a new sale</p>
+        </div>
+
+        @if (canCreate)
+        {
+            <div class="d-flex flex-wrap align-items-center gap-2 align-self-start align-self-sm-center">
+                <a class="btn btn-primary btn-sm px-3 py-2 fw-semibold shadow-sm" asp-action="New">
+                    <i class="bi bi-plus-lg me-1"></i>New sale
+                </a>
+                <a class="btn btn-outline-primary btn-sm px-3 py-2 fw-semibold bg-white" asp-action="New" asp-route-quote="true">
+                    <i class="bi bi-file-earmark-plus me-1"></i>New quote
+                </a>
+            </div>
+        }
     </div>
-    <div class="col-auto"><button class="btn btn-outline-primary">Search</button></div>
-    @if (User.Has(Permission.CreateSale))
-    {
-        <div class="col-auto ms-auto"><a class="btn btn-primary" asp-action="New">New sale</a> <a class="btn btn-outline-primary" asp-action="New" asp-route-quote="true">New quote</a></div>
-    }
-</form>
-<table class="table table-sm table-hover bg-white">
-    <thead><tr><th>Receipt</th><th>Date</th><th>Buyer</th><th>Served by</th><th>Status</th><th class="money">Total</th><th></th></tr></thead>
-    <tbody>
-    @foreach (var s in Model)
-    {
-        <tr>
-            <td>@s.ReceiptNo</td><td>@s.Date.ToString("yyyy-MM-dd HH:mm")</td><td>@s.BuyerName</td><td>@s.User?.FullName</td>
-            <td>@s.Status @(s.CreditNoteNo != null ? "(" + s.CreditNoteNo + ")" : "")</td>
-            <td class="money">@AppRuntime.Money(s.Total)</td>
-            <td><a asp-action="Details" asp-route-id="@s.Id">Open</a></td>
-        </tr>
-    }
-    @if (Model.Count == 0) { <tr><td colspan="7" class="text-muted">No sales found.</td></tr> }
-    </tbody>
-</table>
+
+    <!-- Search & Filter Toolbar Card -->
+    <div class="card shadow-sm sls-card mb-4">
+        <div class="card-body p-3 p-md-4">
+            <form method="get" class="row g-2 align-items-center">
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="visually-hidden" for="slsReceipt">Receipt no.</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light text-muted"><i class="bi bi-hash"></i></span>
+                        <input id="slsReceipt"
+                               name="receipt"
+                               value="@receiptVal"
+                               class="form-control font-monospace"
+                               placeholder="Receipt no." />
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="visually-hidden" for="slsBuyer">Buyer</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light text-muted"><i class="bi bi-person"></i></span>
+                        <input id="slsBuyer"
+                               name="buyer"
+                               value="@buyerVal"
+                               class="form-control"
+                               placeholder="Buyer" />
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="visually-hidden" for="slsPhone">Phone</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light text-muted"><i class="bi bi-telephone"></i></span>
+                        <input id="slsPhone"
+                               name="phone"
+                               value="@phoneVal"
+                               class="form-control font-monospace"
+                               placeholder="Phone" />
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="visually-hidden" for="slsSku">SKU</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light text-muted"><i class="bi bi-upc"></i></span>
+                        <input id="slsSku"
+                               name="sku"
+                               value="@skuVal"
+                               class="form-control font-monospace"
+                               placeholder="SKU" />
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="visually-hidden" for="slsFrom">From date</label>
+                    <input id="slsFrom"
+                           type="date"
+                           name="from"
+                           value="@fromVal"
+                           class="form-control form-control-sm font-monospace" />
+                </div>
+
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="visually-hidden" for="slsTo">To date</label>
+                    <input id="slsTo"
+                           type="date"
+                           name="to"
+                           value="@toVal"
+                           class="form-control form-control-sm font-monospace" />
+                </div>
+
+                <div class="col-sm-6 col-md-3 col-lg-2">
+                    <label class="visually-hidden" for="slsStatus">Status</label>
+                    <select id="slsStatus" name="status" class="form-select form-select-sm">
+                        <option value="">Any status</option>
+                        <option value="Completed" selected="@(statusVal == "Completed")">Completed</option>
+                        <option value="Voided" selected="@(statusVal == "Voided")">Voided</option>
+                    </select>
+                </div>
+
+                <div class="col-auto d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm px-3 fw-semibold shadow-sm">
+                        <i class="bi bi-search me-1"></i>Search
+                    </button>
+                    @if (hasFilter)
+                    {
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-sm px-3">
+                            Reset
+                        </a>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sales Table Card -->
+    <div class="card shadow-sm sls-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle sls-table mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Receipt</th>
+                        <th>Date</th>
+                        <th>Buyer</th>
+                        <th>Served by</th>
+                        <th>Status</th>
+                        <th class="text-end money">Total</th>
+                        <th class="pe-4 text-end"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-5">
+                                <i class="bi bi-receipt fs-2 d-block mb-2"></i>
+                                No sales found.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var s in Model)
+                        {
+                            var isVoided = s.Status == SaleStatus.Voided;
+                            var statusBadge = isVoided
+                                ? "bg-danger-subtle text-danger border border-danger-subtle"
+                                : (s.Status == SaleStatus.Completed
+                                    ? "bg-success-subtle text-success border border-success-subtle"
+                                    : "bg-secondary-subtle text-secondary border");
+
+                            <tr class="@(isVoided ? "table-light" : "")">
+                                <td class="ps-4 text-nowrap">
+                                    <a class="sls-num-link" asp-action="Details" asp-route-id="@s.Id">@s.ReceiptNo</a>
+                                </td>
+                                <td class="font-monospace small text-muted text-nowrap">
+                                    @s.Date.ToString("yyyy-MM-dd HH:mm")
+                                </td>
+                                <td class="fw-semibold text-dark text-nowrap">
+                                    @s.BuyerName
+                                </td>
+                                <td class="small text-nowrap">
+                                    <i class="bi bi-person text-muted me-1"></i>@s.User?.FullName
+                                </td>
+                                <td class="text-nowrap">
+                                    <span class="badge @statusBadge">@s.Status</span>
+                                    @if (!string.IsNullOrWhiteSpace(s.CreditNoteNo))
+                                    {
+                                        <span class="sls-cn-pill ms-1">@s.CreditNoteNo</span>
+                                    }
+                                </td>
+                                <td class="text-end font-monospace fw-bold text-nowrap money @(isVoided ? "text-muted text-decoration-line-through" : "text-dark")">
+                                    @AppRuntime.Money(s.Total)
+                                </td>
+                                <td class="pe-4 text-end text-nowrap">
+                                    <a class="btn btn-sm btn-outline-primary py-1 px-3 fw-medium"
+                                       asp-action="Details"
+                                       asp-route-id="@s.Id">
+                                        Open
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>

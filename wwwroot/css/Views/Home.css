@@ -1,0 +1,76 @@
+/* ---- Error ---- */
+body {
+    background-color: #f4f6f9;
+}
+
+.error-card {
+    max-width: 540px;
+    border: 0;
+    border-top: 4px solid #dc3545;
+    border-radius: 14px;
+}
+
+.error-icon-wrap {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: #fef2f2;
+    color: #dc3545;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.85rem;
+}
+
+/* ---- Index ---- */
+.dash-kpi {
+    border: 0;
+    border-left: 4px solid transparent;
+    border-radius: 12px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dash-kpi:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08) !important;
+}
+
+.dash-kpi-sales { border-left-color: #2563eb; }
+
+.dash-kpi-products { border-left-color: #0ea5e9; }
+
+.dash-kpi-quotes { border-left-color: #f59e0b; }
+
+.dash-kpi-orders { border-left-color: #6366f1; }
+
+.dash-kpi-adjust { border-left-color: #ef4444; }
+
+.dash-icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.dash-search-card {
+    border: 0;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #ffffff;
+}
+
+.dash-search-card .form-control {
+    height: 48px;
+    border: 0;
+    font-size: 0.98rem;
+}
+
+.dash-search-card .btn-search {
+    height: 48px;
+    padding: 0 1.4rem;
+    font-weight: 600;
+}

@@ -16,7 +16,7 @@ namespace TireInventoryManagement.Models
 
     public enum SerialStatus { InStock, Sold, Returned, WrittenOff }
 
-    public enum PoStatus { Draft, Sent, PartlyReceived, Closed, Cancelled }
+    public enum PoStatus { Draft, Ordered, Sent, PartiallyReceived, Closed, Received, Cancelled }
 
     public enum SaleStatus { Quote, Completed, Voided, QuoteConverted, QuoteExpired, QuoteCancelled }
 
